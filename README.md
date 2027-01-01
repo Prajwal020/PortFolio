@@ -1,8 +1,8 @@
-# Prajwal Padmanabha Pujari · Developer portfolio
+﻿# Prajwal Padmanabha Pujari · Developer portfolio
 
-I build full-stack web apps and interactive art. This portfolio brings together three projects, from scheduling office hours to drawing patterns with math.
+I build full-stack web apps and interactive art. Try three interactive projects that turn words into botanical lettering, digital bouquets and geometric patterns.
 
-[Résumé](https://drive.google.com/file/d/1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp/view?usp=sharing) · [GitHub](https://github.com/Prajwal020) · [LeetCode](https://leetcode.com/u/PujariPajju/)
+[Live portfolio](https://prajwal020.github.io/PortFolio/) · [Résumé](https://drive.google.com/file/d/1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp/view?usp=sharing) · [GitHub](https://github.com/Prajwal020) · [LeetCode](https://leetcode.com/u/PujariPajju/)
 
 ![Portfolio homepage with a smiling pixel-art computer and three illustrated project cards](docs/preview.png)
 
@@ -10,7 +10,7 @@ I build full-stack web apps and interactive art. This portfolio brings together 
 
 | Project | What it does | Built with |
 | --- | --- | --- |
-| [Faculty Scheduler](https://github.com/Prajwal020/faculty-availability-scheduler) | Finds bookable office hours from faculty schedules, leave and existing appointments. | React, FastAPI, PostgreSQL |
+| [Type Garden](https://github.com/Prajwal020/Garden) | Grows flowers around text for prints and animated posters. [Choose a garden](https://prajwal020.github.io/Garden/) | Canvas, SVG |
 | [Nocturne Herbarium](https://github.com/Prajwal020/Flowers) | Grows 17 kinds of digital flowers and lets visitors compose bouquets. [Explore the gallery](https://prajwal020.github.io/Flowers/) | WebGL |
 | [Kolam Writer](https://github.com/Prajwal020/Kolam-Writer) | Turns names in five scripts into kolam-inspired patterns with printable drawing guides. [Try the studio](https://prajwal020.github.io/Kolam-Writer/) | TypeScript, Canvas, SVG |
 
@@ -35,7 +35,7 @@ Open [index.html](index.html) in a browser with JavaScript enabled. The site use
 | Colors, typography and responsive layout | [style.css](style.css) |
 | Homepage illustration and browser icon | [desktop.png](desktop.png) and [favicon.svg](favicon.svg) |
 
-Project cards are curated by hand. Each entry contains a title, repository name, summary, technology list, SVG artwork and an optional demo flag. Set the flag to `true` only when the demo is hosted at `https://prajwal020.github.io/<repository-name>/`.
+Only projects with a live demo appear in the gallery. Each entry contains a title, repository name, summary, technology list, SVG artwork and a public demo URL.
 
 Before pushing changes, check the layout on a phone and a desktop, open the project links and test the résumé in a signed-out browser. Refresh [the preview](docs/preview.png) if the design changes.
 

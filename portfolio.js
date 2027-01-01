@@ -1,4 +1,4 @@
-const links = { resume: "https://drive.google.com/file/d/1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp/view?usp=sharing", leetcode: "https://leetcode.com/u/PujariPajju/" };
+﻿const links = { resume: "https://drive.google.com/file/d/1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp/view?usp=sharing", leetcode: "https://leetcode.com/u/PujariPajju/" };
 if (links.resume) {
   const button = document.querySelector("#resume");
   button.href = links.resume;
@@ -10,13 +10,12 @@ if (links.leetcode) {
   link.hidden = false;
 }
 
-const calendar = `<g stroke="#24212a" stroke-width="2.5" stroke-linejoin="round">
-<rect x="48" y="16" width="60" height="54" rx="4" fill="#24212a"/>
-<rect x="46" y="14" width="60" height="54" rx="4" fill="#fff9ed"/>
-<path d="M46 30V18q0-4 4-4h52q4 0 4 4v12Z" fill="#729cfb"/>
-<path d="M57 10h5v12h-5zm33 0h5v12h-5z" fill="#fff9ed"/>
-<path stroke="#93aff6" stroke-width="6" stroke-dasharray="6 5" d="M55 39h41M55 49h41M55 59h30"/>
-<circle cx="101" cy="58" r="15" fill="#ff6531"/><path d="m94 58 5 5 9-10" stroke="#fff" stroke-width="4" fill="none"/></g>`;
+const garden = `<g stroke="#24212a" stroke-width="2.2" stroke-linejoin="round">
+<path fill="#fff9ed" d="M50 20h48v16H88v-6h-8v29h7v8H61v-8h7V30h-8v6H50z"/>
+<path fill="none" d="M52 71q30-2 32-24t24-30"/>
+<path fill="#90bf68" d="M63 69Q47 70 45 53Q60 53 63 69ZM78 60Q92 47 106 54Q95 69 78 60ZM87 35Q72 24 79 9Q94 20 87 35ZM94 28Q105 24 115 34Q101 43 94 28Z"/>
+<path fill="#ff8059" d="M104 11h8v5h5v8h-5v5h-8v-5h-5v-8h5Z"/>
+<rect x="106" y="18" width="4" height="4" fill="#ffe15d" stroke="none"/></g>`;
 const bloom = (x,y,size,color) => `<g transform="translate(${x} ${y}) scale(${size})" stroke="#24212a" stroke-width="2.2">
 ${Array.from({length:6},(_,i)=>`<ellipse cy="-13" rx="9" ry="11" transform="rotate(${60*i})" fill="${color}"/>`).join("")}
 <circle r="8" fill="#ffbf32"/></g>`;
@@ -29,19 +28,18 @@ for(let i=-2;i<=2;i++) for(let j=-2;j<=2;j++){
 }
 
 const projects = [
-  ["Faculty Scheduler","faculty-availability-scheduler","Students can find open office hours and request appointments. The app calculates available slots from faculty schedules, leave and existing bookings.","React · FastAPI · PostgreSQL",calendar],
-  ["Nocturne Herbarium","Flowers","Explore 17 kinds of flowers that bloom from mathematical models, then arrange them into a digital bouquet to share.","WebGL · Generative art",flowers,true],
-  ["Kolam Writer","Kolam-Writer","Turn a name in one of five scripts into a kolam-inspired pattern. Trace the curves step by step or print a drawing guide.","TypeScript · Canvas · SVG",kolam,true]
+  ["Type Garden","Garden","Grow vines and flowers around your words, then turn the lettering into a print, a looping poster or an animated letter.","Canvas · SVG · Typography",garden,"https://prajwal020.github.io/Garden/"],
+  ["Nocturne Herbarium","Flowers","Explore 17 kinds of flowers that bloom from mathematical models, then arrange them into a digital bouquet to share.","WebGL · Generative art",flowers,"https://prajwal020.github.io/Flowers/"],
+  ["Kolam Writer","Kolam-Writer","Turn a name in one of five scripts into a kolam-inspired pattern. Trace the curves step by step or print a drawing guide.","TypeScript · Canvas · SVG",kolam,"https://prajwal020.github.io/Kolam-Writer/"]
 ];
-document.querySelector(".grid").innerHTML = projects.map(([name,repo,summary,stack,art,demo])=>{
+document.querySelector(".grid").innerHTML = projects.filter(project => project[5]).map(([name,repo,summary,stack,art,live])=>{
   const source = "https://github.com/Prajwal020/"+repo;
-  const live = "https://prajwal020.github.io/"+repo+"/";
-  return `<article><a href="${demo?live:source}" aria-label="Open ${name}" class="cover">
+  return `<article><a href="${live}" aria-label="Open ${name}" class="cover">
   <svg viewBox="0 0 156 84" aria-hidden="true" shape-rendering="crispEdges">
   <path fill="#27242d" d="M25 16h2v4h3v2h-3v4h-2v-4h-3v-2h3zM125 56h2v4h3v2h-3v4h-2v-4h-3v-2h3z"/>
   <path fill="white" d="M123 17h2v4h3v2h-3v4h-2v-4h-3v-2h3zM29 53h2v4h3v2h-3v4h-2v-4h-3v-2h3z"/>${art}</svg></a>
   <div class="info"><h3>${name}</h3><small>${stack}</small><p>${summary}</p>
-  <div><a href="${source}"><svg><use href="#git"/></svg> Source</a> ${demo?`<a href="${live}">Live demo <svg><use href="#arrow"/></svg></a>`:""}</div></div></article>`;
+  <div><a href="${source}"><svg><use href="#git"/></svg> Source</a> <a href="${live}">Live demo <svg><use href="#arrow"/></svg></a></div></div></article>`;
 }).join("");
 const nav = [...document.querySelectorAll("nav a")];
 function highlight() {
