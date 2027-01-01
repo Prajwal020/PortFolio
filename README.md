@@ -1,4 +1,4 @@
-﻿# Prajwal Padmanabha Pujari · Developer portfolio
+# Prajwal Padmanabha Pujari · Developer portfolio
 
 I build full-stack web apps and interactive art. Try three interactive projects that turn words into botanical lettering, digital bouquets and geometric patterns.
 
@@ -37,7 +37,7 @@ Open [index.html](index.html) in a browser with JavaScript enabled. The site use
 
 Only projects with a live demo appear in the gallery. Each entry contains a title, repository name, summary, technology list, SVG artwork and a public demo URL.
 
-Before pushing changes, check the layout on a phone and a desktop, open the project links and test the résumé in a signed-out browser. Refresh [the preview](docs/preview.png) if the design changes.
+After editing `portfolio.js`, change the `?v=` value on its script tag in `index.html` so returning visitors load the new project list. Before pushing changes, check the layout on a phone and a desktop, open the project links and test the résumé in a signed-out browser. Refresh [the preview](docs/preview.png) if the design changes.
 
 ## Publish with GitHub Pages
 
