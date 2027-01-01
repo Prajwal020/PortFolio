@@ -17,7 +17,7 @@ def due(card, now):
 
 
 def capture(url):
-    args = ["docker","run","--rm","-i","--read-only","--cap-drop=ALL",
+    args = ["docker","run","--pull=never","--rm","-i","--read-only","--cap-drop=ALL",
             "--security-opt=no-new-privileges","--memory=2g","--cpus=2","--pids-limit=256",
             "--tmpfs","/tmp:size=512m,mode=1777","--shm-size=512m","portfolio-camera"]
     result = subprocess.run(args,input=(url+"\n").encode(),stdout=subprocess.PIPE,timeout=75,check=True)
@@ -32,12 +32,14 @@ def update(dest, now, camera=capture):
     cards = json.loads(dest.read_text())
     folder = dest.parent/"previews"
     folder.mkdir(exist_ok=True)
+    failures=0
     for card in cards:
         if not due(card, now):
             continue
         try:
             data = camera(card["live"])
         except (OSError, subprocess.SubprocessError, ValueError) as err:
+            failures+=1
             print(f"::warning::Preview failed for {card['repo']} ({type(err).__name__})")
             continue
         digest=hashlib.sha256(data).hexdigest()
@@ -49,6 +51,7 @@ def update(dest, now, camera=capture):
         if file.stem not in used:
             file.unlink()
     dest.write_text(json.dumps(cards,indent=2)+"\n")
+    return failures
 
 
 if __name__=="__main__":
@@ -57,4 +60,4 @@ if __name__=="__main__":
     if "--plan" in sys.argv:
         print("needed="+str(any(due(c,now) for c in json.loads(path.read_text()))).lower())
     else:
-        update(path,now)
+        sys.exit(bool(update(path,now)))
