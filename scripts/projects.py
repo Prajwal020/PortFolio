@@ -10,7 +10,7 @@ import socket
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from urllib.parse import urljoin, urlsplit
-from readme import extract
+from readme import extract, strip_fences
 
 OWNER = "Prajwal020"
 UA = {"User-Agent": "Prajwal020-portfolio-gallery"}
@@ -35,30 +35,49 @@ def api(path, optional=False):
         conn.close()
 
 
+def is_public_ip(raw_ip):
+    addr = ipaddress.ip_address(raw_ip)
+    if getattr(addr, "ipv4_mapped", None):
+        addr = addr.ipv4_mapped
+    return addr.is_global and not addr.is_multicast
+
+
+def normalize_url(url):
+    u = urlsplit(url)
+    path = u.path.rstrip("/") or "/"
+    return f"{u.scheme.lower()}://{u.netloc.lower()}{path}" + (f"?{u.query}" if u.query else "")
+
+
+def is_ignored_host(host):
+    return (host in {"github.com", "www.github.com", "api.github.com", "raw.githubusercontent.com",
+                     "localhost", "example.com", "www.example.com", "example.org", "www.example.org",
+                     "example.net", "www.example.net"} or host.endswith(".example"))
+
+
 def demo_status(url, redirects=4):
     """Probe only public HTTPS sites. Pin the checked address and send no API credentials."""
     try:
         u = urlsplit(url)
         if (u.scheme != "https" or not u.hostname or u.username is not None or
                 u.port not in (None, 443) or "\\" in url or len(url) > 1024 or
-                u.hostname in {"github.com", "www.github.com", "api.github.com", "localhost"}):
+                is_ignored_host(u.hostname)):
             return False
         if u.hostname == "prajwal020.github.io" and u.path.lower().rstrip("/") == "/portfolio":
             return False
-        addresses = socket.getaddrinfo(u.hostname, 443, socket.AF_INET, socket.SOCK_STREAM)
+        addresses = socket.getaddrinfo(u.hostname, 443, socket.AF_UNSPEC, socket.SOCK_STREAM)
         ip = addresses[0][4][0]
-        addr = ipaddress.ip_address(ip)
-        if not addr.is_global or addr.is_multicast:
+        if not is_public_ip(ip):
             return False
         conn = http.client.HTTPSConnection(u.hostname, timeout=8)
-        conn._create_connection = lambda *a, **kw: socket.create_connection((ip,443),timeout=8)
+        conn._create_connection = lambda *a, **kw: socket.create_connection((ip, 443), timeout=8)
         try:
             conn.request("GET", (u.path or "/") + ("?"+u.query if u.query else ""), headers=UA)
             response = conn.getresponse()
             if response.status in (301,302,303,307,308):
                 target = response.getheader("Location")
                 return demo_status(urljoin(url,target), redirects-1) if target and redirects else False
-            if response.status in (408,429) or response.status >= 500:
+            # Treat 403/408/429/5xx as transient so bot challenges don't drop verified cards.
+            if response.status in (403, 408, 429) or response.status >= 500:
                 return None
             return (response.status == 200 and response.headers.get_content_type() in
                     ("text/html","application/xhtml+xml") and bool(response.read(1)))
@@ -71,13 +90,21 @@ def demo_status(url, redirects=4):
 
 
 def readme_links(text):
-    text = re.sub(r"```.*?```", "", text, flags=re.S)
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
+    text = strip_fences(text)
     for line in text.splitlines():
-        if not LABEL.search(line):
+        cleaned = re.sub(r"`[^`]*`", "", line)
+        if not LABEL.search(cleaned):
             continue
-        for link in URL.findall(line):
-            if "shields.io/" not in link and not re.search(r"\.(png|svg|gif|jpe?g|webp)$", link, re.I):
-                yield link.rstrip(".,;`")
+        for link in URL.findall(cleaned):
+            link = link.rstrip(".,;`")
+            try:
+                host = urlsplit(link).hostname or ""
+            except ValueError:
+                continue
+            if ("shields.io/" not in link and not is_ignored_host(host) and
+                    not re.search(r"\.(png|svg|gif|jpe?g|webp)$", link, re.I)):
+                yield link
 
 
 def project(repo, previous):
@@ -94,11 +121,12 @@ def project(repo, previous):
     text = base64.b64decode(doc["content"]).decode("utf-8-sig","replace") if doc else ""
     candidates.extend(readme_links(text))
     for link in dict.fromkeys(candidates):
-        if link in checked or len(checked)>=6:
+        key = normalize_url(link)
+        if key in checked or len(checked) >= 6:
             continue
-        checked.add(link)
+        checked.add(key)
         status = demo_status(link)
-        if status is None and previous and previous["live"] == link:
+        if status is None and previous and normalize_url(previous["live"]) == key:
             transient = True
         if not status:
             continue
@@ -106,10 +134,10 @@ def project(repo, previous):
         tags = content["tags"] or list(dict.fromkeys(filter(None,[repo["language"],*repo["topics"]])))[:3]
         picture = api(path+"/contents/portfolio.webp",optional=True)
         card = dict(repo=name, live=link, pushed=repo["pushed_at"], tags=tags, intro=content["intro"] or (repo["description"] or "")[:240],
-                    detail=content["detail"], readmeStack=bool(content["tags"]))
+                    detail=content["detail"], readmeStack=content["explicitStack"])
         if isinstance(picture,dict) and picture.get("type")=="file" and picture["size"]<=2000000:
             card["image"]=picture["sha"]
-        elif previous and previous["live"] == link and previous.get("shot"):
+        elif previous and normalize_url(previous["live"]) == key and previous.get("shot"):
             card.update(shot=previous["shot"],captured=previous["captured"])
         return card
     return previous if transient else None

@@ -1,7 +1,7 @@
 name: Sync demo projects
 on:
   schedule:
-    - cron: '12,42 * * * *'
+    - cron: '12 */3 * * *'
   workflow_dispatch:
   repository_dispatch:
     types: [project-published]
@@ -44,7 +44,10 @@ jobs:
         run: python3 scripts/projects.py feed/projects.json
       - name: Check for missing or outdated screenshots
         id: plan
-        run: python3 scripts/previews.py feed/projects.json --plan >> "$GITHUB_OUTPUT"
+        run: |
+          plan_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          echo "at=$plan_at" >> "$GITHUB_OUTPUT"
+          python3 scripts/previews.py feed/projects.json --plan --at "$plan_at" >> "$GITHUB_OUTPUT"
       - name: Build isolated Chromium camera
         if: steps.plan.outputs.needed == 'true'
         id: camera
@@ -54,7 +57,7 @@ jobs:
         id: capture
         if: steps.camera.outcome != 'failure'
         continue-on-error: true
-        run: python3 scripts/previews.py feed/projects.json
+        run: python3 scripts/previews.py feed/projects.json --at "${{ steps.plan.outputs.at }}"
       - name: Publish changes
         working-directory: feed
         run: |

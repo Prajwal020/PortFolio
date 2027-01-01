@@ -24,7 +24,7 @@ The parser uses Markdown text and technology matching without an external AI ser
 
 The sync checks for new demo URLs, repository pushes (with a five-minute deployment buffer), and previews older than seven days. The browser runs in a disposable container without repository credentials or workspace mounts. Failed captures retry on the next scan. Existing images remain available for the same URL, with a retro cover for new projects awaiting their first capture. Only publish demos suitable for a public screenshot.
 
-[Sync demo projects](https://github.com/Prajwal020/PortFolio/actions/workflows/projects.yml) checks at minutes 12 and 42 of each hour. Use **Run workflow** for an earlier check, or send a GitHub repository dispatch event named `project-published`. Scheduling and CDN caching can delay publication. The gallery loads [projects.json](https://github.com/Prajwal020/PortFolio/blob/projects-data/projects.json) and retains the last successful list offline.
+[Sync demo projects](https://github.com/Prajwal020/PortFolio/actions/workflows/projects.yml) checks every 3 hours (at minute 12 UTC). Use **Run workflow** for an earlier check, or send a GitHub repository dispatch event named `project-published`. Scheduling and CDN caching can delay publication. The gallery loads [projects.json](https://github.com/Prajwal020/PortFolio/blob/projects-data/projects.json) and retains the last successful list offline.
 
 Add the topic `portfolio-hide` to opt out. Archived and private repositories, forks and the portfolio itself are skipped. Only public HTTPS pages returning HTML qualify. Temporary server or network failures retain a previously verified link. Removing all demo links and disabling Pages removes the card.
 

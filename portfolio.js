@@ -27,7 +27,13 @@ let typing;
 function restart(){
   clearTimeout(typing);
   if(reduced.matches){$('#role').textContent=roles[0];return;}
-  typeRole();
+  if(document.hidden)return;
+  if($('#role').textContent===roles[role]){
+    deleting=true;
+    typing=setTimeout(typeRole,2900);
+  }else{
+    typeRole();
+  }
 }
 restart();
 document.addEventListener('visibilitychange',restart);
@@ -36,6 +42,8 @@ let resetHeart;
 function greet(){
   const pc=$('.computer');
   pc.classList.add('happy');
+  const status=$('#pet-status');
+  if(status){status.textContent='';requestAnimationFrame(()=>{status.textContent='The computer says hello!';});}
   clearTimeout(resetHeart);
   resetHeart=setTimeout(()=>pc.classList.remove('happy'),2200);
 }
@@ -57,8 +65,9 @@ const featuredByName=new Map(featured.map(p=>[p.repo,p]));
 const projectCache='portfolio-gallery-v1';
 let projects=[];
 function buildProject(row){
-  if(!/^[a-z0-9_.-]+$/i.test(row.repo)||row.repo.toLowerCase()==='portfolio')return null;
-  const url=new URL(row.live);
+  if(!row||typeof row.repo!=='string'||!/^(?!\.\.?$)[a-z0-9_.-]+$/i.test(row.repo)||row.repo.toLowerCase()==='portfolio')return null;
+  let url;
+  try { url=new URL(row.live); } catch { return null; }
   if(url.protocol!=='https:'||url.username||url.password)return null;
   const source='https://github.com/Prajwal020/'+row.repo;
   const custom=featuredByName.get(row.repo);
@@ -141,20 +150,25 @@ function showProjects(rows){
 $('#detail').onclick=e=>{if(e.target===$('#detail')) $('#detail').close()};
 try {showProjects(JSON.parse(localStorage.getItem(projectCache)||'null')??featured);}
 catch {showProjects(featured);}
-async function syncProjects(){
+let lastProjectSync=0;
+async function syncProjects(force=false){
   if(document.hidden)return;
+  const now=Date.now();
+  if(!force&&now-lastProjectSync<60000)return;
+  lastProjectSync=now;
   try {
     const response=await fetch('https://raw.githubusercontent.com/Prajwal020/PortFolio/projects-data/projects.json',
       {cache:'no-cache',signal:AbortSignal.timeout(12000)});
     if(!response.ok)return;
     const rows=await response.json();
+    if(!Array.isArray(rows))return;
     showProjects(rows);
     localStorage.setItem(projectCache,JSON.stringify(rows));
   } catch { /* The cached gallery remains usable offline. */ }
 }
-syncProjects();
-setInterval(syncProjects, 15*60*1000);
-document.addEventListener('visibilitychange',syncProjects);
+syncProjects(true);
+setInterval(()=>syncProjects(true), 15*60*1000);
+document.addEventListener('visibilitychange',()=>syncProjects(false));
 
 // The bundled snapshot also works offline and on the first deploy.
 const initialStats = {
@@ -175,19 +189,23 @@ const initialStats = {
     "rating": null
   }
 };
+function isIsoDate(value){
+  if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
+  const time=Date.parse(value);
+  return Number.isFinite(time)&&new Date(time).toISOString().slice(0,10)===value;
+}
 const dateLabel = (date,format) => new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...format}).format(date);
 function updated(date){
   return 'Updated '+dateLabel(new Date(date),{day:'numeric',month:'short',year:'numeric'});
 }
 function renderGitHub(g){
+  if(!isIsoDate(g.date)||!isIsoDate(g.start)||!/^[0-4]{365,372}$/.test(g.levels))return;
   const start = Date.parse(g.start);
-  if(!Number.isFinite(start) || !/^[0-4]{365,372}$/.test(g.levels))return;
-  const colors=['#e6e1d7','#ffc19e','#ff965d','#e55a22','#87311c'];
   const cells=document.createDocumentFragment();
   const dateAt=i=>new Date(start+i*86400000);
   [...g.levels].forEach((level,i)=>{
     const cell=document.createElement('i');
-    cell.style.background=colors[level];
+    cell.dataset.level=level;
     cell.title=dateAt(i).toISOString().slice(0,10)+' · Activity level '+level+'/4';
     cells.append(cell);
   });
@@ -199,32 +217,42 @@ function renderGitHub(g){
 }
 function renderLeetCode(l){
   const numbers=[l.easy,l.medium,l.hard];
-  if (!numbers.every(n=>Number.isInteger(n)&&n>=0)||l.total!==l.easy+l.medium+l.hard)return;
+  if (!isIsoDate(l.date)||!numbers.every(n=>Number.isInteger(n)&&n>=0)||l.total!==l.easy+l.medium+l.hard)return;
   $('#lc-date').textContent=updated(l.date);
   $('#lc-count').textContent=l.total+' solved · '+l.streak+'-day streak'+(l.rating?' · Rating '+l.rating:'');
-  $('.meter').style.gridTemplateColumns=numbers.map(n=>n+'fr').join(' ');
+  const bars=[...$('.meter').querySelectorAll('i')];
+  bars.forEach((bar,i)=>{bar.hidden=numbers[i]===0;});
+  const active=numbers.filter(n=>n>0);
+  $('.meter').style.gridTemplateColumns=active.length?active.map(n=>n+'fr').join(' '):'1fr';
   $('.totals').textContent=l.easy+' Easy · '+l.medium+' Medium · '+l.hard+' Hard';
 }
 function renderStats(stats){
-  if(stats.github?.date>=initialStats.github.date)renderGitHub(stats.github);
-  if(stats.leetcode?.date>=initialStats.leetcode.date)renderLeetCode(stats.leetcode);
+  if(!stats||typeof stats!=='object'||Array.isArray(stats))return;
+  if(isIsoDate(stats.github?.date)&&stats.github.date>=initialStats.github.date)renderGitHub(stats.github);
+  if(isIsoDate(stats.leetcode?.date)&&stats.leetcode.date>=initialStats.leetcode.date)renderLeetCode(stats.leetcode);
 }
 const statsKey='portfolio-daily-v1';
 renderStats(initialStats);
 try {renderStats(JSON.parse(localStorage.getItem(statsKey)||'{}'));} catch {}
-async function refreshStats(){
+let lastStatsSync=0;
+async function refreshStats(force=false){
+  if(document.hidden)return;
+  const now=Date.now();
+  if(!force&&now-lastStatsSync<60000)return;
+  lastStatsSync=now;
   try {
     const url='https://raw.githubusercontent.com/Prajwal020/PortFolio/stats-data/daily.json';
     const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});
     if(!response.ok)return;
     const data=await response.json();
+    if(!data||typeof data!=='object'||Array.isArray(data))return;
     renderStats(data);
     localStorage.setItem(statsKey,JSON.stringify(data));
   } catch { /* Retain the last available stats when offline. */ }
 }
-refreshStats();
-setInterval(()=>{if(!document.hidden)refreshStats()},3600000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStats()});
+refreshStats(true);
+setInterval(()=>refreshStats(true),3600000);
+document.addEventListener('visibilitychange',()=>refreshStats(false));
 
 const nav=[...document.querySelectorAll('nav a')];
 const sections=nav.map(link=>$(link.hash));
@@ -287,8 +315,17 @@ $('#copy').onclick=async()=>{
 $('#message').onsubmit=e=>{
   e.preventDefault();
   const data=new FormData(e.target);
-  const subject='Project inquiry from '+data.get('sender');
-  const body=data.get('body')+'\r\n\r\n'+data.get('sender')+'\r\n'+data.get('email');
+  const sender=String(data.get('sender')||'').trim();
+  const email=String(data.get('email')||'').trim();
+  const message=String(data.get('body')||'').trim();
+  if(!sender||!email||!message){
+    const empty=!sender?'sender':!email?'email':'body';
+    e.target.elements[empty].focus();
+    $('#notice').textContent='Please fill in your name, email and message.';
+    return;
+  }
+  const subject='Project inquiry from '+sender;
+  const body=message+'\r\n\r\n'+sender+'\r\n'+email;
   $('#notice').textContent='Send the draft in your email app. If it didn’t open, copy my address above.';
   location.href='mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
 };

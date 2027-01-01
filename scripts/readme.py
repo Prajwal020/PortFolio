@@ -5,6 +5,9 @@ import textwrap
 
 SUMMARY = re.compile(r"^(?:project )?(?:overview|about|summary|description|introduction)\b", re.I)
 STACK = re.compile(r"^(?:tech(?:nology)? stack|stack|technologies|built (?:with|using)|tools (?:and|&) technologies|frameworks|dependencies)\b", re.I)
+STACK_LINE = re.compile(r"^(?:tech(?:nology)? stack|stack|technologies|built (?:with|using)|tools (?:and|&) technologies|frameworks|dependencies)\s*:", re.I)
+TABLE_SEP = re.compile(r"^\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)+\|?\s*$")
+TABLE_TECH_COL = re.compile(r"^(?:tech(?:nology|nologies)?|tools?|frameworks?|libraries|library|languages?|packages?|stack|dependenc(?:y|ies)|name)\b", re.I)
 SKIP = re.compile(r"^(?:install|setup|getting started|quick start|roadmap|planned|future|credits|license|contributing|references|local development|commands|acknowledg|prerequisites|requirements|known limitations|browser support|testing|deployment|table of contents)", re.I)
 FEATURE = re.compile(r"^(?:(?:key|main|core) )?(?:features|highlights|capabilities|use cases|what it does|functionality)\b", re.I)
 NAMES = """React Native|React|Next.js|Nuxt.js|Vue.js|Angular|SvelteKit|Svelte|Astro|SolidJS|Remix|Preact|Redux|Zustand|Tailwind CSS|Bootstrap|Material UI|Sass|HTML|CSS|TypeScript|JavaScript|JSX|Vite|Webpack|Node.js|Express|NestJS|Fastify|Bun|Deno|Django|FastAPI|Flask|Python|Spring Boot|Spring|Java|Kotlin|Scala|ASP.NET Core|.NET|C#|C++|Rust|Go|Ruby on Rails|Ruby|PHP|Laravel|Flutter|Dart|SwiftUI|Swift|Firebase|Firestore|Supabase|MongoDB|PostgreSQL|MySQL|SQLite|Redis|DynamoDB|MariaDB|SQLAlchemy|Prisma|GraphQL|REST API|Socket.IO|WebSockets|Docker|Kubernetes|AWS|Azure|Google Cloud|Vercel|Netlify|GitHub Pages|Three.js|WebGL|GLSL|Canvas 2D|Canvas|SVG|IndexedDB|Web Audio|WebCodecs|PWA|TensorFlow|PyTorch|scikit-learn|Pandas|NumPy|OpenCV|Streamlit|Jupyter|Power BI|OpenAI|LangChain|Hugging Face|MQTT|ESP32|Arduino|Unity|Godot|Playwright|Jest|Vitest|Cypress""".split("|")
@@ -24,24 +27,60 @@ def plain(line):
     return " ".join(html.unescape(line).strip(" >|-\t").split())
 
 
+def strip_fences(text):
+    out = []
+    fence_char = ""
+    fence_len = 0
+    for line in text.splitlines():
+        if not fence_char:
+            match = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+            if match:
+                fence_char, fence_len = match.group(1)[0], len(match.group(1))
+                out.append("")
+                continue
+            out.append(line)
+        elif re.match(rf"^ {{0,3}}{re.escape(fence_char)}{{{fence_len},}}\s*$", line):
+            fence_char = ""
+            fence_len = 0
+            out.append("")
+    return "\n".join(out)
+
+
 def blocks(text):
-    text = re.sub(r"\A---\s*\n.*?\n---\s*\n", "", text[:150000],flags=re.S)
-    text = re.sub(r"<!--.*?-->|<(script|style)\b[^>]*>.*?</\1>", "", text,flags=re.I|re.S)
-    text = re.sub(r"(?ms)^ *(`{3,}|~{3,}).*?^ *\1 *$", "\n", text)
+    text = text[:150000].replace("\r\n", "\n")
+    text = re.sub(r"\A---\s*\n.*?\n---\s*\n", "", text, flags=re.S)
+    text = re.sub(r"<!--.*?-->|<(script|style)\b[^>]*>.*?</\1>", "", text, flags=re.I|re.S)
+    text = strip_fences(text)
     section = ""
-    text = text.replace("\r\n","\n")
-    for block in re.split(r"\n\s*\n|\n(?=#{1,6} |[-*+] )",text):
+    for block in re.split(r"\n\s*\n|\n(?=#{1,6} |[-*+] )", text):
         lines = block.strip().splitlines()
         if not lines:
             continue
-        if re.match(r"^#{1,6}\s",lines[0]):
-            section = re.sub(r"^\W+","",plain(lines.pop(0)))
-            if not any(p.match(section) for p in (STACK,SKIP,SUMMARY,FEATURE)) and not section.lower().startswith("architecture"):
+        if re.match(r"^#{1,6}\s", lines[0]):
+            section = re.sub(r"^\W+", "", plain(lines.pop(0)))
+            if not any(p.match(section) for p in (STACK, SKIP, SUMMARY, FEATURE)) and not section.lower().startswith("architecture"):
                 section = "" if block.strip().startswith("# ") else "other"
-        for line in lines if lines and lines[0].startswith("|") else [" ".join(lines)]:
+        if not lines or SKIP.match(section):
+            continue
+        if lines[0].lstrip().startswith("|") and len(lines) >= 2 and TABLE_SEP.match(lines[1]):
+            header = [plain(cell) for cell in lines[0].strip().strip("|").split("|")]
+            first_is_tech = len(header) >= 2 and bool(TABLE_TECH_COL.match(header[0])) and not TABLE_TECH_COL.match(header[1])
+            for raw_row in lines[2:]:
+                cells = [plain(cell) for cell in raw_row.strip().strip("|").split("|")]
+                if not any(cells):
+                    continue
+                if STACK.match(section):
+                    picked = [cells[0]] if first_is_tech else cells[1:] if len(cells) >= 2 else cells
+                    value = ", ".join(cell for cell in picked if cell)
+                else:
+                    value = plain(raw_row)
+                if value:
+                    yield section, value
+            continue
+        for line in lines if lines[0].startswith("|") else [" ".join(lines)]:
             value = plain(line)
-            if value and not SKIP.match(section):
-                yield section,value
+            if value:
+                yield section, value
 
 
 def shorten(text,limit):
@@ -60,7 +99,7 @@ def extract(text):
     summaries,features=[],[]
     labels=[[],[],[]]
     for section,line in blocks(text):
-        explicit=STACK.match(section) or STACK.match(line)
+        explicit=bool(STACK.match(section) or STACK_LINE.match(line))
         overview=SUMMARY.match(section)
         if not explicit and len(line)>=15 and re.search(r"[a-zA-Z]",line) and "|" not in line and not re.match(
                 r"^(?:live|demo|preview|website|documentation|badges|status|open the|download|screenshots?|click here|npm |git clone|copyright)\b",line,re.I):
@@ -81,11 +120,12 @@ def extract(text):
                 continue
             detected.append((match.start(),ALIASES[word.lower()]))
         if explicit:
-            for part in re.split(r"[,|•·]",line.split(":",1)[-1]):
-                part=part.strip()
+            tail_start = line.index(":") + 1 if ":" in line else 0
+            for part_match in re.finditer(r"[^,|•·]+", line[tail_start:]):
+                part = part_match.group().strip()
                 if not TECH.search(part) and re.fullmatch(r"[A-Z][A-Za-z0-9.+#-]{1,22}",part) and part.lower() not in {
                         "layer","frontend","backend","database","language","framework","tools","platform","hosting","technology","purpose","stack","libraries","version","testing","styling","deployment"}:
-                    detected.append((line.index(part),part))
+                    detected.append((tail_start + part_match.start(), part))
         labels[priority].extend(name for _,name in sorted(detected))
     tags=list(dict.fromkeys(labels[0] or labels[1]+labels[2]))
     if not labels[0]:
@@ -101,4 +141,4 @@ def extract(text):
         if feature!=lead and len(detail)+len(feature)<380 and len(feature)<155:
             detail=detail.rstrip(".")+". "+feature.rstrip(".")+"."
             break
-    return {"intro":intro,"detail":detail if detail!=intro else "","tags":tags[:8]}
+    return {"intro":intro,"detail":detail if detail!=intro else "","tags":tags[:8],"explicitStack":bool(labels[0])}

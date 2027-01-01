@@ -55,9 +55,14 @@ def update(dest, now, camera=capture):
 
 
 if __name__=="__main__":
-    path=Path(sys.argv[1])
-    now=datetime.now(timezone.utc)
-    if "--plan" in sys.argv:
+    args=sys.argv[1:]
+    path=Path(args[0])
+    if "--at" in args:
+        at=args[args.index("--at")+1]
+        now=datetime.fromisoformat(at.replace("Z","+00:00"))
+    else:
+        now=datetime.now(timezone.utc)
+    if "--plan" in args:
         print("needed="+str(any(due(c,now) for c in json.loads(path.read_text()))).lower())
     else:
         sys.exit(bool(update(path,now)))

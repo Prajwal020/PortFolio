@@ -16,22 +16,32 @@ async def relay(reader, writer):
         await writer.drain()
 
 
+def is_public_ip(raw_ip):
+    addr = ipaddress.ip_address(raw_ip)
+    if getattr(addr, "ipv4_mapped", None):
+        addr = addr.ipv4_mapped
+    return addr.is_global and not addr.is_multicast
+
+
 async def tunnel(reader, writer):
     """Allow HTTPS through to pinned public addresses, including for redirects."""
     upstream = None
     try:
         header = await asyncio.wait_for(reader.readuntil(b"\r\n\r\n"), 10)
         method, authority, _ = header.split(b"\r\n", 1)[0].decode("ascii").split()
-        host, port = authority.rsplit(":", 1)
-        if method != "CONNECT" or port != "443":
+        if method != "CONNECT":
+            return
+        parsed = urlsplit("//" + authority)
+        if not parsed.hostname or parsed.port != 443 or parsed.username is not None or parsed.path:
             return
         addrs = await asyncio.get_running_loop().getaddrinfo(
-            host, 443, family=socket.AF_INET, type=socket.SOCK_STREAM)
-        addr = ipaddress.ip_address(addrs[0][4][0])
-        if not addr.is_global or addr.is_multicast:
+            parsed.hostname, 443, family=socket.AF_UNSPEC, type=socket.SOCK_STREAM)
+        ip = addrs[0][4][0]
+        if not is_public_ip(ip):
             return
-        remote, upstream = await asyncio.wait_for(asyncio.open_connection(str(addr),443), 8)
+        remote, upstream = await asyncio.wait_for(asyncio.open_connection(ip, 443), 8)
         writer.write(b"HTTP/1.1 200 Connection Established\r\n\r\n")
+        await writer.drain()
         tasks = [asyncio.create_task(relay(reader,upstream)), asyncio.create_task(relay(remote,writer))]
         _, pending = await asyncio.wait(tasks,return_when=asyncio.FIRST_COMPLETED)
         for task in pending:
@@ -60,7 +70,8 @@ async def capture(url):
                                           accept_downloads=False,service_workers="block")
             async def restrict(route):
                 req = route.request
-                if req.method not in ("GET","HEAD") or not req.url.startswith("https://"):
+                allowed_scheme = req.url.startswith(("https://", "data:", "blob:"))
+                if req.method not in ("GET", "HEAD") or not allowed_scheme:
                     await route.abort()
                 else:
                     await route.continue_()
