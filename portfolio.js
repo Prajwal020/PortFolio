@@ -67,15 +67,75 @@ $('.grid').onclick=e=>{
 };
 $('#detail').onclick=e=>{if(e.target===$('#detail')) $('#detail').close()};
 
-const levels='0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040200201000000000000000000000000000000000000000000000000000000000300000000000000000400000000000000000000000000003004420003421000004010000004';
-const colors=['#e6e1d7','#ffc19e','#ff965d','#e55a22','#87311c'];
-[...levels].forEach((level,i)=>{
-  const cell=document.createElement('i');
-  cell.style.background=colors[level];
-  cell.title=new Date(Date.UTC(2025,11,28+i)).toISOString().slice(0,10)+' · Activity level '+level+'/4';
-  $('#map').append(cell);
-});
-$('#days').textContent=levels.replaceAll('0','').length+' active days · Dec 2025 – Jan 2027';
+// The bundled snapshot also works offline and on the first deploy.
+const initialStats = {
+  "github": {
+    "date": "2027-01-01",
+    "repositories": 10,
+    "stars": 2,
+    "start": "2025-12-28",
+    "levels": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040200201000000000000000000000000000000000000000000000000000000000300000000000000000400000000000000000000000000003004420003421000004010000004"
+  },
+  "leetcode": {
+    "date": "2027-01-01",
+    "total": 237,
+    "easy": 146,
+    "medium": 73,
+    "hard": 18,
+    "streak": 21,
+    "rating": null
+  }
+};
+const dateLabel = (date,format) => new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',...format}).format(date);
+function updated(date){
+  return 'Updated '+dateLabel(new Date(date),{day:'numeric',month:'short',year:'numeric'});
+}
+function renderGitHub(g){
+  const start = Date.parse(g.start);
+  if(!Number.isFinite(start) || !/^[0-4]{365,372}$/.test(g.levels))return;
+  const colors=['#e6e1d7','#ffc19e','#ff965d','#e55a22','#87311c'];
+  const cells=document.createDocumentFragment();
+  const dateAt=i=>new Date(start+i*86400000);
+  [...g.levels].forEach((level,i)=>{
+    const cell=document.createElement('i');
+    cell.style.background=colors[level];
+    cell.title=dateAt(i).toISOString().slice(0,10)+' · Activity level '+level+'/4';
+    cells.append(cell);
+  });
+  const month=i=>dateLabel(dateAt(i),{month:'short',year:'numeric'});
+  $('#gh-date').textContent=updated(g.date);
+  $('#gh-count').textContent=g.repositories+' public repositories · '+g.stars+(g.stars===1?' star':' stars');
+  $('#map').replaceChildren(cells);
+  $('#days').textContent=g.levels.replaceAll('0','').length+' active days · '+month(0)+' – '+month(g.levels.length-1);
+}
+function renderLeetCode(l){
+  const numbers=[l.easy,l.medium,l.hard];
+  if (!numbers.every(n=>Number.isInteger(n)&&n>=0)||l.total!==l.easy+l.medium+l.hard)return;
+  $('#lc-date').textContent=updated(l.date);
+  $('#lc-count').textContent=l.total+' solved · '+l.streak+'-day streak'+(l.rating?' · Rating '+l.rating:'');
+  $('.meter').style.gridTemplateColumns=numbers.map(n=>n+'fr').join(' ');
+  $('.totals').textContent=l.easy+' Easy · '+l.medium+' Medium · '+l.hard+' Hard';
+}
+function renderStats(stats){
+  if(stats.github?.date>=initialStats.github.date)renderGitHub(stats.github);
+  if(stats.leetcode?.date>=initialStats.leetcode.date)renderLeetCode(stats.leetcode);
+}
+const statsKey='portfolio-daily-v1';
+renderStats(initialStats);
+try {renderStats(JSON.parse(localStorage.getItem(statsKey)||'{}'));} catch {}
+async function refreshStats(){
+  try {
+    const url='https://raw.githubusercontent.com/Prajwal020/PortFolio/stats-data/daily.json';
+    const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});
+    if(!response.ok)return;
+    const data=await response.json();
+    renderStats(data);
+    localStorage.setItem(statsKey,JSON.stringify(data));
+  } catch { /* Retain the last available stats when offline. */ }
+}
+refreshStats();
+setInterval(()=>{if(!document.hidden)refreshStats()},3600000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshStats()});
 
 const nav=[...document.querySelectorAll('nav a')];
 const sections=nav.map(link=>$(link.hash));

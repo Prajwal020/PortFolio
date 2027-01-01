@@ -36,7 +36,8 @@ Open [index.html](index.html) in a browser with JavaScript enabled. The site use
 
 - [index.html](index.html) contains the profile, résumé links, skills, experience and contact details.
 - [portfolio.js](portfolio.js) contains the project list, interactions and GitHub activity levels. Each featured repository needs a GitHub Pages demo and a matching WebP screenshot in [assets](assets).
-- GitHub and LeetCode numbers are dated snapshots. To refresh them, update the figures and date in the stats section, the difficulty proportions in [style.css](style.css), and the levels, starting date and date label in the script.
+- [Daily coding stats](https://github.com/Prajwal020/PortFolio/actions/workflows/stats.yml) runs at 06:17 IST (00:47 UTC) and supports **Run workflow**. The [updater](scripts/update-stats.mjs) reads public GitHub and LeetCode data and publishes [daily.json](https://github.com/Prajwal020/PortFolio/blob/stats-data/daily.json) on the separate `stats-data` branch. No personal access tokens are required.
+- Each card shows its last successful update. A failed source retains its previous data and triggers a workflow warning. Visitors see a cached or bundled snapshot if the data feed is unavailable. To test locally, run `node scripts/update-stats.mjs daily.json` with Node 22 or later.
 - Update the script and stylesheet version strings in the HTML when those files change. Check both themes and phone layouts before publishing.
 - [404.html](404.html) and the social preview use the GitHub Pages project path. Update these paths and the canonical URL if the site moves.
 
