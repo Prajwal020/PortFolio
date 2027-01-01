@@ -42,11 +42,13 @@ document.querySelector(".grid").innerHTML = projects.filter(project => project[5
   <div><a href="${source}"><svg><use href="#git"/></svg> Source</a> <a href="${live}">Live demo <svg><use href="#arrow"/></svg></a></div></div></article>`;
 }).join("");
 const nav = [...document.querySelectorAll("nav a")];
+const sections = nav.map(link => document.querySelector(link.hash));
 function highlight() {
   const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  const index = bottom ? 2 : document.querySelector("#projects").getBoundingClientRect().top < innerHeight*.35 ? 1 : 0;
+  const index = bottom ? nav.length - 1 : sections.reduce((current, section, i) =>
+    section.getBoundingClientRect().top <= innerHeight * .4 ? i : current, 0);
   nav.forEach((a,i)=>a.classList.toggle("active",i===index));
 }
 window.addEventListener("scroll",highlight,{passive:true});
+window.addEventListener("resize",highlight);
 highlight();
-

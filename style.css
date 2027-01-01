@@ -60,8 +60,21 @@ h1{font-size:clamp(40px,10.9vw,68px)}
 nav{gap:18px}.bar{height:76px}.brand{font-size:22px}.dark{padding:0 12px}
 }
 @media(max-width:600px){
-nav{display:none}.actions{gap:18px}.orange{height:46px}.heading{align-items:flex-start;gap:14px;flex-direction:column}.hero{gap:32px}.label{font-size:12px}.social{gap:4px}.social svg{width:18px}.actions{font-size:14px;column-gap:12px}.orange{gap:5px;padding:0 10px}.hero p{font-size:16px}#projects,#about{padding:36px 0}
+.bar{height:auto;flex-wrap:wrap;padding:16px 0 20px;row-gap:20px}nav{order:3;width:100%;justify-content:space-between;gap:5px}nav a{font-size:14px}.actions{gap:18px}.orange{height:46px}.heading{align-items:flex-start;gap:14px;flex-direction:column}.hero{gap:32px}.label{font-size:12px}.social{gap:4px}.social svg{width:18px}.actions{font-size:14px;column-gap:12px}.orange{gap:5px;padding:0 10px}.hero p{font-size:16px}#projects,#about{padding:36px 0}
 }
 @media(max-width:400px){.orange{margin:0 20%}.actions{column-gap:25px}}
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}*{transition:none!important}}
 footer{gap:16px}footer a{white-space:nowrap}
+
+#contact{display:flex;align-items:center;justify-content:space-between;gap:24px;border-top:2px dashed #d4cfc3;padding:50px 0 64px}
+#contact p{font-size:19px;margin:16px 0 24px}
+.contact-links{display:flex;align-items:center;gap:24px;flex-wrap:wrap}
+.contact-links .orange{margin:0}
+.mail-art{width:164px;height:auto;margin-right:6%;flex:none}
+@media(max-width:700px){
+#contact{padding:36px 0;position:relative}
+#contact p{font-size:17px}
+.mail-art{position:absolute;right:0;top:32px;width:56px;margin:0}
+.contact-links{gap:18px}
+}
+.address{color:var(--ink);user-select:all;overflow-wrap:anywhere}

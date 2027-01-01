@@ -29,7 +29,7 @@ Open [index.html](index.html) in a browser with JavaScript enabled. The site use
 
 | Change | Where to edit |
 | --- | --- |
-| Introduction, About section, GitHub profile and page title | [index.html](index.html) |
+| Introduction, About and Contact sections, GitHub profile and page title | [index.html](index.html) |
 | Résumé and LeetCode URLs | The `links` object in [portfolio.js](portfolio.js) |
 | Project cards | The `projects` array and SVG illustrations in [portfolio.js](portfolio.js) |
 | Colors, typography and responsive layout | [style.css](style.css) |
