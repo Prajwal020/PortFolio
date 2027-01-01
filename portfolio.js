@@ -1,54 +1,145 @@
-﻿const links = { resume: "https://drive.google.com/file/d/1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp/view?usp=sharing", leetcode: "https://leetcode.com/u/PujariPajju/" };
-if (links.resume) {
-  const button = document.querySelector("#resume");
-  button.href = links.resume;
-  button.firstChild.textContent = "Résumé ";
+const $ = selector => document.querySelector(selector);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const theme = $('#theme');
+function paintTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  theme.textContent = dark ? '☀' : '☾';
+  theme.setAttribute('aria-pressed', String(dark));
 }
-if (links.leetcode) {
-  const link = document.querySelector("#leetcode");
-  link.href = links.leetcode;
-  link.hidden = false;
-}
+paintTheme(document.documentElement.dataset.theme === 'dark');
+theme.onclick = () => {
+  paintTheme(document.documentElement.dataset.theme !== 'dark');
+  try { localStorage.setItem('theme', document.documentElement.dataset.theme); } catch {}
+};
 
-const garden = `<g stroke="#24212a" stroke-width="2.2" stroke-linejoin="round">
-<path fill="#fff9ed" d="M50 20h48v16H88v-6h-8v29h7v8H61v-8h7V30h-8v6H50z"/>
-<path fill="none" d="M52 71q30-2 32-24t24-30"/>
-<path fill="#90bf68" d="M63 69Q47 70 45 53Q60 53 63 69ZM78 60Q92 47 106 54Q95 69 78 60ZM87 35Q72 24 79 9Q94 20 87 35ZM94 28Q105 24 115 34Q101 43 94 28Z"/>
-<path fill="#ff8059" d="M104 11h8v5h5v8h-5v5h-8v-5h-5v-8h5Z"/>
-<rect x="106" y="18" width="4" height="4" fill="#ffe15d" stroke="none"/></g>`;
-const bloom = (x,y,size,color) => `<g transform="translate(${x} ${y}) scale(${size})" stroke="#24212a" stroke-width="2.2">
-${Array.from({length:6},(_,i)=>`<ellipse cy="-13" rx="9" ry="11" transform="rotate(${60*i})" fill="${color}"/>`).join("")}
-<circle r="8" fill="#ffbf32"/></g>`;
-const flowers = `<path d="M78 76V30M78 76 46 44m32 32 30-39" stroke="#24212a" stroke-width="3"/>
-<path d="M78 76Q58 76 55 59Q75 60 78 76Q80 55 101 57Q96 76 78 76" fill="#94bb65" stroke="#24212a" stroke-width="2"/>`+bloom(44,42,.63,"#fffcef")+bloom(110,36,.65,"#fffcef")+bloom(77,30,1,"#ff6732");
-let kolam = "";
-for(let i=-2;i<=2;i++) for(let j=-2;j<=2;j++){
-  if(Math.abs(i)+Math.abs(j)>2) continue;
-  kolam+=`<g transform="translate(${78+i*12} ${42+j*12})"><rect x="-8" y="-8" width="16" height="16" rx="4" transform="rotate(45)" fill="none" stroke="#563986" stroke-width="2"/><circle r="1.7" fill="#28213a"/></g>`;
+const roles = ['SOFTWARE DEVELOPER','CREATIVE CODER','DATA ANALYST'];
+let role = 0, deleting = false;
+function typeRole(){
+  if(document.hidden || reduced.matches) return;
+  const label = $('#role');
+  if(deleting) label.textContent = label.textContent.slice(0,-1);
+  else label.textContent = roles[role].slice(0,label.textContent.length+1);
+  if(!label.textContent){role=(role+1)%roles.length; deleting=false;}
+  if(label.textContent===roles[role]) deleting=true;
+  typing = setTimeout(typeRole, label.textContent===roles[role]?2900:deleting?45:85);
 }
+let typing;
+function restart(){
+  clearTimeout(typing);
+  if(reduced.matches){$('#role').textContent=roles[0];return;}
+  typeRole();
+}
+restart();
+document.addEventListener('visibilitychange',restart);
+reduced.addEventListener('change',restart);
+let resetHeart;
+function greet(){
+  const pc=$('.computer');
+  pc.classList.add('happy');
+  clearTimeout(resetHeart);
+  resetHeart=setTimeout(()=>pc.classList.remove('happy'),2200);
+}
+$('.computer').onclick=greet;
 
-const projects = [
-  ["Type Garden","Garden","Grow vines and flowers around your words, then turn the lettering into a print, a looping poster or an animated letter.","Canvas · SVG · Typography",garden,"https://prajwal020.github.io/Garden/"],
-  ["Nocturne Herbarium","Flowers","Explore 17 kinds of flowers that bloom from mathematical models, then arrange them into a digital bouquet to share.","WebGL · Generative art",flowers,"https://prajwal020.github.io/Flowers/"],
-  ["Kolam Writer","Kolam-Writer","Turn a name in one of five scripts into a kolam-inspired pattern. Trace the curves step by step or print a drawing guide.","TypeScript · Canvas · SVG",kolam,"https://prajwal020.github.io/Kolam-Writer/"]
-];
-document.querySelector(".grid").innerHTML = projects.filter(project => project[5]).map(([name,repo,summary,stack,art,live])=>{
-  const source = "https://github.com/Prajwal020/"+repo;
-  return `<article><a href="${live}" aria-label="Open ${name}" class="cover">
-  <svg viewBox="0 0 156 84" aria-hidden="true" shape-rendering="crispEdges">
-  <path fill="#27242d" d="M25 16h2v4h3v2h-3v4h-2v-4h-3v-2h3zM125 56h2v4h3v2h-3v4h-2v-4h-3v-2h3z"/>
-  <path fill="white" d="M123 17h2v4h3v2h-3v4h-2v-4h-3v-2h3zM29 53h2v4h3v2h-3v4h-2v-4h-3v-2h3z"/>${art}</svg></a>
-  <div class="info"><h3>${name}</h3><small>${stack}</small><p>${summary}</p>
-  <div><a href="${source}"><svg><use href="#git"/></svg> Source</a> <a href="${live}">Live demo <svg><use href="#arrow"/></svg></a></div></div></article>`;
-}).join("");
-const nav = [...document.querySelectorAll("nav a")];
-const sections = nav.map(link => document.querySelector(link.hash));
-function highlight() {
-  const bottom = window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  const index = bottom ? nav.length - 1 : sections.reduce((current, section, i) =>
-    section.getBoundingClientRect().top <= innerHeight * .4 ? i : current, 0);
-  nav.forEach((a,i)=>a.classList.toggle("active",i===index));
+const projects=[
+  {title:'Type Garden',repo:'Garden',tags:['Canvas','SVG','Typography'],
+   intro:'Grow vines and flowers around your words, then turn the lettering into a print or an animated letter.',
+   detail:'Choose a garden style and type a short phrase. The lettering guides where leaves and flowers grow. In Studio, change the typeface, color and motion, then export a PNG or SVG.'},
+  {title:'Nocturne Herbarium',repo:'Flowers',tags:['WebGL','Generative art'],
+   intro:'Watch 17 kinds of flowers bloom from mathematical models and arrange a digital bouquet to share.',
+   detail:'Each flower starts as a closed bud. Points and lines trace the petals as the bloom unfolds. Save specimens in your garden, then combine favorites in the bouquet composer.'},
+  {title:'Kolam Writer',repo:'Kolam-Writer',tags:['TypeScript','Canvas','SVG'],
+   intro:'Turn a name in one of five scripts into a kolam-inspired pattern and print a guide to draw it by hand.',
+   detail:'The studio maps letters to mirrors on a grid. The same name produces the same curves. Follow the decoder to see how the pattern forms or move the mirrors yourself. The encoding is a modern interpretation inspired by kolam.'}
+].map(p=>({...p,live:'https://prajwal020.github.io/'+p.repo+'/',source:'https://github.com/Prajwal020/'+p.repo}));
+const links=p=>`<div><a href="${p.source}"><svg><use href="#git"/></svg>Source</a><a href="${p.live}">Live demo ↗</a></div>`;
+const preview=p=>`<img width="1280" height="800" loading="lazy" src="assets/${p.repo}.webp" alt="${p.title} interface">`;
+$('.grid').innerHTML=projects.map((p,i)=>`<article>
+<button class="cover" aria-label="Preview ${p.title}" data-index="${i}">${preview(p)}</button>
+<div class="info"><h3>${p.title}</h3><small>${p.tags.map(tag=>'<b>'+tag+'</b>').join('')}</small>
+<p>${p.intro}</p><button class="more" data-index="${i}">Project details +</button>${links(p)}</div></article>`).join('');
+$('.grid').onclick=e=>{
+  const button=e.target.closest('[data-index]');
+  if(!button)return;
+  const p=projects[button.dataset.index];
+  $('#case').innerHTML=preview(p)+`<div class="info"><h3 id="project-name">${p.title}</h3><p>${p.detail}</p>${links(p)}</div>`;
+  $('#detail').showModal();
+};
+$('#detail').onclick=e=>{if(e.target===$('#detail')) $('#detail').close()};
+
+const levels='0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040200201000000000000000000000000000000000000000000000000000000000300000000000000000400000000000000000000000000003004420003421000004010000004';
+const colors=['#e6e1d7','#ffc19e','#ff965d','#e55a22','#87311c'];
+[...levels].forEach((level,i)=>{
+  const cell=document.createElement('i');
+  cell.style.background=colors[level];
+  cell.title=new Date(Date.UTC(2025,11,28+i)).toISOString().slice(0,10)+' · Activity level '+level+'/4';
+  $('#map').append(cell);
+});
+$('#days').textContent=levels.replaceAll('0','').length+' active days · Dec 2025 – Jan 2027';
+
+const nav=[...document.querySelectorAll('nav a')];
+const sections=nav.map(link=>$(link.hash));
+function highlight(){
+  const max=document.documentElement.scrollHeight-innerHeight;
+  $('#progress').style.transform='scaleX('+(scrollY/Math.max(1,max))+')';
+  const index=scrollY>=max-2?nav.length-1:sections.reduce((current,section,i)=>
+    section.getBoundingClientRect().top<=innerHeight*.35?i:current,0);
+  nav.forEach((link,i)=>link.classList.toggle('active',i===index));
 }
-window.addEventListener("scroll",highlight,{passive:true});
-window.addEventListener("resize",highlight);
+window.addEventListener('scroll',highlight,{passive:true});
+window.addEventListener('resize',highlight);
 highlight();
+if('IntersectionObserver' in window && !reduced.matches){
+  const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add('enter');observer.unobserve(entry.target);}
+  }));
+  document.querySelectorAll('main>section:not(.hero)').forEach(section=>observer.observe(section));
+}
+
+const commands=['about','skills','projects','stats','experience','contact','theme','clear'];
+function run(input){
+  const cmd=input.trim().toLowerCase();
+  const log=$('#log');
+  $('#cmd').value='';
+  if(cmd==='clear'){log.textContent='';return}
+  let result='Try help for available commands.';
+  if(cmd==='help')result=commands.join(' · ')+'  |  Hint: say hello.';
+  else if(cmd==='theme'){theme.click();result='Theme changed.';}
+  else if(cmd==='hello'){greet();result='♥ Hello, visitor!';$('#home').scrollIntoView();}
+  else if(commands.includes(cmd)){
+    const section=$('#'+cmd);
+    section.scrollIntoView();
+    section.setAttribute('tabindex','-1');
+    section.focus({preventScroll:true});
+    result='Opened '+cmd+'.';
+  }
+  log.textContent=(log.textContent+'\n$ '+cmd+'  '+result).split('\n').slice(-6).join('\n');
+  log.scrollTop=log.scrollHeight;
+}
+commands.forEach(command=>{
+  const key=document.createElement('button');
+  key.textContent=command;
+  key.onclick=()=>run(command);
+  $('#shortcuts').append(key);
+});
+$('#shell').onsubmit=e=>{e.preventDefault();run($('#cmd').value)};
+const address=$('.address').textContent;
+$('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(address);$('#copy').textContent='Copied!';}
+  catch{
+    const range=document.createRange();
+    range.selectNodeContents($('.address'));
+    getSelection().removeAllRanges();
+    getSelection().addRange(range);
+    $('#copy').textContent='Copy selection';
+  }
+  setTimeout(()=>$('#copy').textContent='Copy email',2500);
+};
+$('#message').onsubmit=e=>{
+  e.preventDefault();
+  const data=new FormData(e.target);
+  const subject='Project inquiry from '+data.get('sender');
+  const body=data.get('body')+'\r\n\r\n'+data.get('sender')+'\r\n'+data.get('email');
+  $('#notice').textContent='Send the draft in your email app. If it didn’t open, copy my address above.';
+  location.href='mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+};

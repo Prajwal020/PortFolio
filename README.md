@@ -1,10 +1,10 @@
 # Prajwal Padmanabha Pujari · Developer portfolio
 
-I build full-stack web apps and interactive art. Try three interactive projects that turn words into botanical lettering, digital bouquets and geometric patterns.
+I build full-stack web apps and interactive art. Explore my interactive projects, technical skills, coding activity and résumé timeline. I’m open to collaborating on software projects.
 
 [Live portfolio](https://prajwal020.github.io/PortFolio/) · [Résumé](https://drive.google.com/file/d/1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp/view?usp=sharing) · [GitHub](https://github.com/Prajwal020) · [LeetCode](https://leetcode.com/u/PujariPajju/)
 
-![Portfolio homepage with a smiling pixel-art computer and three illustrated project cards](docs/preview.png)
+![Portfolio with a pixel computer, skills and three demo previews](docs/preview.png)
 
 ## Featured projects
 
@@ -25,20 +25,23 @@ cd PortFolio
 
 Open [index.html](index.html) in a browser with JavaScript enabled. The site uses plain HTML, CSS and JavaScript. There are no packages to install or build steps to run.
 
-## Update the portfolio
+## Explore the site
 
-| Change | Where to edit |
-| --- | --- |
-| Introduction, About and Contact sections, GitHub profile and page title | [index.html](index.html) |
-| Résumé and LeetCode URLs | The `links` object in [portfolio.js](portfolio.js) |
-| Project cards | The `projects` array and SVG illustrations in [portfolio.js](portfolio.js) |
-| Colors, typography and responsive layout | [style.css](style.css) |
-| Homepage illustration and browser icon | [desktop.png](desktop.png) and [favicon.svg](favicon.svg) |
+- Toggle the theme in the header. The browser saves the preference locally.
+- Select a project screenshot to open its details. Press Escape to close.
+- Try `help`, `skills`, `projects`, `theme` or `hello` in the terminal. Commands run locally.
+- The contact form prepares a draft in the visitor’s email app. Visitors review and send it there. No server stores submissions.
 
-Only projects with a live demo appear in the gallery. Each entry contains a title, repository name, summary, technology list, SVG artwork and a public demo URL.
+## Maintenance
 
-After editing `portfolio.js`, change the `?v=` value on its script tag in `index.html` so returning visitors load the new project list. Before pushing changes, check the layout on a phone and a desktop, open the project links and test the résumé in a signed-out browser. Refresh [the preview](docs/preview.png) if the design changes.
+- [index.html](index.html) contains the profile, résumé links, skills, experience and contact details.
+- [portfolio.js](portfolio.js) contains the project list, interactions and GitHub activity levels. Each featured repository needs a GitHub Pages demo and a matching WebP screenshot in [assets](assets).
+- GitHub and LeetCode numbers are dated snapshots. To refresh them, update the figures and date in the stats section, the difficulty proportions in [style.css](style.css), and the levels, starting date and date label in the script.
+- Update the script and stylesheet version strings in the HTML when those files change. Check both themes and phone layouts before publishing.
+- [404.html](404.html) and the social preview use the GitHub Pages project path. Update these paths and the canonical URL if the site moves.
 
-## Publish with GitHub Pages
+Skill and LinkedIn icons come from [Devicon](https://github.com/devicons/devicon) under its [MIT license](assets/icons/LICENSE.txt). Project previews come from my live apps and the Flowers repository.
 
-In [Pages settings](https://github.com/Prajwal020/PortFolio/settings/pages), select **Deploy from a branch**, choose **main** and **/ (root)**, then save. Once deployment succeeds, the expected address is `https://prajwal020.github.io/PortFolio/`.
+## Deployment
+
+GitHub Pages publishes the root of `main` at [prajwal020.github.io/PortFolio](https://prajwal020.github.io/PortFolio/).
