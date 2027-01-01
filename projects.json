@@ -1,0 +1,26 @@
+[
+  {
+    "repo": "Kolam-Writer",
+    "live": "https://prajwal020.github.io/Kolam-Writer/",
+    "tags": [
+      "TypeScript"
+    ],
+    "intro": ""
+  },
+  {
+    "repo": "Flowers",
+    "live": "https://prajwal020.github.io/Flowers/",
+    "tags": [
+      "JavaScript"
+    ],
+    "intro": ""
+  },
+  {
+    "repo": "Garden",
+    "live": "https://prajwal020.github.io/Garden/",
+    "tags": [
+      "JavaScript"
+    ],
+    "intro": ""
+  }
+]
