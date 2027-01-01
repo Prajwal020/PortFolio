@@ -1,0 +1,60 @@
+"""Plan captures, then publish only validated WebP files returned by Docker."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+from datetime import datetime, timezone, timedelta
+
+
+def due(card, now):
+    if card.get("image"):
+        return False
+    last = datetime.fromisoformat(card.get("captured","1970-01-01T00:00:00+00:00"))
+    pushed = datetime.fromisoformat(card.get("pushed","1970-01-01T00:00:00+00:00").replace("Z","+00:00"))
+    return (not card.get("shot") or now-last>=timedelta(days=7) or
+            (last<pushed+timedelta(minutes=5) and now>=pushed+timedelta(minutes=5)))
+
+
+def capture(url):
+    args = ["docker","run","--rm","-i","--read-only","--cap-drop=ALL",
+            "--security-opt=no-new-privileges","--memory=2g","--cpus=2","--pids-limit=256",
+            "--tmpfs","/tmp:size=512m,mode=1777","--shm-size=512m","portfolio-camera"]
+    result = subprocess.run(args,input=(url+"\n").encode(),stdout=subprocess.PIPE,timeout=75,check=True)
+    data = result.stdout
+    if not (1000<len(data)<=2000000 and data[:4]==b"RIFF" and data[8:12]==b"WEBP"
+            and int.from_bytes(data[4:8],"little")+8==len(data)):
+        raise ValueError("Invalid WebP")
+    return data
+
+
+def update(dest, now, camera=capture):
+    cards = json.loads(dest.read_text())
+    folder = dest.parent/"previews"
+    folder.mkdir(exist_ok=True)
+    for card in cards:
+        if not due(card, now):
+            continue
+        try:
+            data = camera(card["live"])
+        except (OSError, subprocess.SubprocessError, ValueError) as err:
+            print(f"::warning::Preview failed for {card['repo']} ({type(err).__name__})")
+            continue
+        digest=hashlib.sha256(data).hexdigest()
+        (folder/(digest+".webp")).write_bytes(data)
+        card.update(shot=digest,captured=now.isoformat(timespec="seconds"))
+        print("Captured",card["repo"],len(data),"bytes")
+    used={p.get("shot") for p in cards}
+    for file in folder.glob("*.webp"):
+        if file.stem not in used:
+            file.unlink()
+    dest.write_text(json.dumps(cards,indent=2)+"\n")
+
+
+if __name__=="__main__":
+    path=Path(sys.argv[1])
+    now=datetime.now(timezone.utc)
+    if "--plan" in sys.argv:
+        print("needed="+str(any(due(c,now) for c in json.loads(path.read_text()))).lower())
+    else:
+        update(path,now)

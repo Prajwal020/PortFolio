@@ -16,7 +16,9 @@ I build full-stack web apps and interactive art. Explore my interactive projects
 
 ## Add a live project
 
-Create a public, non-fork repository under **Prajwal020**. Set its **About → Website** to the HTTPS demo URL, enable GitHub Pages, or include a link like `[Live demo](https://example.com/)` on a line in the README. The scanner tries Pages first, then Website, then labeled README links. Use the repository description and topics for the card. Optionally add a `portfolio.webp` screenshot at the repository root (8:5, up to 2 MB). The three original demos keep their custom cards.
+Create a public, non-fork repository under **Prajwal020**. Set its **About → Website** to the HTTPS demo URL, enable GitHub Pages, or include a link like `[Live demo](https://example.com/)` on a line in the README. The scanner tries Pages first, then Website, then labeled README links. Use the repository description and topics for the card. The gallery automatically takes a 1280 × 800 WebP screenshot of each public demo. To override it, put `portfolio.webp` at the repository root (8:5, up to 2 MB). The original demos keep their custom descriptions and Flowers keeps its curated lily close-up.
+
+The sync checks for new demo URLs, repository pushes (with a five-minute deployment buffer), and previews older than seven days. The browser runs in a disposable container without repository credentials or workspace mounts. Failed captures retry on the next scan. Existing images remain available for the same URL, with a retro cover for new projects awaiting their first capture. Only publish demos suitable for a public screenshot.
 
 [Sync demo projects](https://github.com/Prajwal020/PortFolio/actions/workflows/projects.yml) checks at minutes 12 and 42 of each hour. Use **Run workflow** for an earlier check, or send a GitHub repository dispatch event named `project-published`. Scheduling and CDN caching can delay publication. The gallery loads [projects.json](https://github.com/Prajwal020/PortFolio/blob/projects-data/projects.json) and retains the last successful list offline.
 

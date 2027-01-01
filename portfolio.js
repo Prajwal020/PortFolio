@@ -62,13 +62,18 @@ function buildProject(row){
   if(url.protocol!=='https:'||url.username||url.password)return null;
   const source='https://github.com/Prajwal020/'+row.repo;
   const custom=featuredByName.get(row.repo);
-  if(custom)return {...custom,live:url.href,image:'assets/'+row.repo+'.webp'};
+  const manual=/^[a-f0-9]{40}$/.test(row.image)
+    ? 'https://raw.githubusercontent.com/Prajwal020/'+row.repo+'/HEAD/portfolio.webp?v='+row.image : '';
+  const shot=/^[a-f0-9]{64}$/.test(row.shot)
+    ? 'https://raw.githubusercontent.com/Prajwal020/PortFolio/projects-data/previews/'+row.shot+'.webp' : '';
+  const local=custom?'assets/'+row.repo+'.webp':'';
+  // The lily close-up is a curated override for the text-heavy gallery landing page.
+  const images=[manual,...(row.repo==='Flowers'?[local,shot]:[shot,local])].filter(Boolean);
+  if(custom)return {...custom,live:url.href,images};
   const title=row.repo.replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
   const tags=row.tags.slice(0,3);
   const intro=row.intro||'Explore '+title+' in your browser or view the source on GitHub.';
-  const image=/^[a-f0-9]{40}$/.test(row.image)
-    ? 'https://raw.githubusercontent.com/Prajwal020/'+row.repo+'/HEAD/portfolio.webp?v='+row.image : '';
-  return {repo:row.repo,source,live:url.href,title,tags,intro,image,
+  return {repo:row.repo,source,live:url.href,title,tags,intro,images,
     detail:intro+' See the repository for the full documentation and latest changes.'};
 }
 function preview(container,p){
@@ -77,12 +82,16 @@ function preview(container,p){
   art.setAttribute('aria-hidden','true');
   art.textContent='</>';
   container.append(art);
-  if(!p.image)return;
+  if(!p.images.length)return;
   const img=new Image(1280,800);
   img.loading='lazy';
   img.alt=p.title+' interface';
-  img.onerror=()=>img.replaceWith(art);
-  img.src=p.image;
+  let index=0;
+  img.onerror=()=>{
+    if(++index<p.images.length)img.src=p.images[index];
+    else img.replaceWith(art);
+  };
+  img.src=p.images[0];
   art.replaceWith(img);
 }
 function info(container,p,expanded){

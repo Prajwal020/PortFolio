@@ -10,6 +10,9 @@ on:
     paths:
       - '.github/workflows/projects.yml'
       - 'scripts/projects.py'
+      - 'scripts/capture.py'
+      - 'scripts/previews.py'
+      - 'scripts/Dockerfile'
 
 permissions:
   contents: write
@@ -20,7 +23,7 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -36,12 +39,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/projects.py feed/projects.json
+      - name: Check for missing or outdated screenshots
+        id: plan
+        run: python3 scripts/previews.py feed/projects.json --plan >> "$GITHUB_OUTPUT"
+      - name: Build isolated Chromium camera
+        if: steps.plan.outputs.needed == 'true'
+        id: camera
+        continue-on-error: true
+        run: docker build -t portfolio-camera scripts
+      - name: Capture previews and prune unused images
+        run: python3 scripts/previews.py feed/projects.json
       - name: Publish changes
         working-directory: feed
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add projects.json
+          git add projects.json previews/
           if ! git diff --cached --quiet; then
             git commit -m "Sync public demos"
             git push origin HEAD:refs/heads/projects-data
