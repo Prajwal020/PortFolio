@@ -6,7 +6,9 @@
     "tags": [
       "TypeScript"
     ],
-    "intro": ""
+    "intro": "",
+    "shot": "530768895e9f6b560610212668a50f88da18fb8740d8f44b81c814069d1a6e2d",
+    "captured": "2027-01-01T11:28:15+00:00"
   },
   {
     "repo": "Flowers",
@@ -15,7 +17,9 @@
     "tags": [
       "JavaScript"
     ],
-    "intro": ""
+    "intro": "",
+    "shot": "06a3c531a1d9384de4fc162cce22f3ed82516c85d4de2f51c3e29594585e633b",
+    "captured": "2027-01-01T11:28:15+00:00"
   },
   {
     "repo": "Garden",
@@ -24,6 +28,8 @@
     "tags": [
       "JavaScript"
     ],
-    "intro": ""
+    "intro": "",
+    "shot": "fe9e84f1ca5755804763fd34a1a787ea86f5e46f51db8eb928935f6037234d9e",
+    "captured": "2027-01-01T11:28:15+00:00"
   }
 ]
