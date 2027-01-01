@@ -69,12 +69,12 @@ function buildProject(row){
   const local=custom?'assets/'+row.repo+'.webp':'';
   // The lily close-up is a curated override for the text-heavy gallery landing page.
   const images=[manual,...(row.repo==='Flowers'?[local,shot]:[shot,local])].filter(Boolean);
-  if(custom)return {...custom,live:url.href,images};
-  const title=row.repo.replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
-  const tags=row.tags.slice(0,3);
-  const intro=row.intro||'Explore '+title+' in your browser or view the source on GitHub.';
+
+  const title=custom?.title || row.repo.replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  const tags=(row.readmeStack ? row.tags : custom?.tags || row.tags).slice(0,8);
+  const intro=row.intro||custom?.intro||'Explore '+title+' in your browser or view the source on GitHub.';
   return {repo:row.repo,source,live:url.href,title,tags,intro,images,
-    detail:intro+' See the repository for the full documentation and latest changes.'};
+    detail:row.detail || custom?.detail || intro};
 }
 function preview(container,p){
   const art=document.createElement('div');
@@ -100,7 +100,7 @@ function info(container,p,expanded){
   const title=box.querySelector('h3');
   title.textContent=p.title;
   if(expanded)title.id='project-name';
-  for(const tag of p.tags){
+  for(const tag of p.tags.slice(0,expanded?8:3)){
     const chip=document.createElement('b');
     chip.textContent=tag;
     box.querySelector('small').append(chip);

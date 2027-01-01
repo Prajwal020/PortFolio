@@ -10,6 +10,8 @@ on:
     paths:
       - '.github/workflows/projects.yml'
       - 'scripts/projects.py'
+      - 'scripts/readme.py'
+      - 'scripts/test_readme.py'
       - 'scripts/capture.py'
       - 'scripts/previews.py'
       - 'scripts/Dockerfile'
@@ -28,6 +30,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - run: python3 scripts/test_readme.py
       - name: Open gallery feed
         run: |
           if git show-ref --verify --quiet refs/remotes/origin/projects-data; then

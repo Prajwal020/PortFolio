@@ -9,7 +9,8 @@ import re
 import socket
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from urllib.parse import quote, urljoin, urlsplit
+from urllib.parse import urljoin, urlsplit
+from readme import extract
 
 OWNER = "Prajwal020"
 UA = {"User-Agent": "Prajwal020-portfolio-gallery"}
@@ -89,29 +90,28 @@ def project(repo, previous):
     path = f"/repos/{OWNER}/{name}"
     transient = False
     checked = set()
-    for source in ("metadata","readme"):
-        if source == "readme":
-            doc = api(path+"/readme", optional=True)
-            if doc:
-                text = base64.b64decode(doc["content"]).decode("utf8", "replace")
-                candidates.extend(readme_links(text))
-        for link in dict.fromkeys(candidates):
-            if link in checked or len(checked)>=6:
-                continue
-            checked.add(link)
-            status = demo_status(link)
-            if status is None and previous and previous["live"] == link:
-                transient = True
-            if not status:
-                continue
-            tags = list(dict.fromkeys(filter(None,[repo["language"],*repo["topics"]])))[:3]
-            picture = api(path+"/contents/portfolio.webp",optional=True)
-            card = dict(repo=name, live=link, pushed=repo["pushed_at"], tags=tags, intro=(repo["description"] or "")[:240])
-            if isinstance(picture,dict) and picture.get("type")=="file" and picture["size"]<=2000000:
-                card["image"]=picture["sha"]
-            elif previous and previous["live"] == link and previous.get("shot"):
-                card.update(shot=previous["shot"],captured=previous["captured"])
-            return card
+    doc = api(path+"/readme", optional=True)
+    text = base64.b64decode(doc["content"]).decode("utf-8-sig","replace") if doc else ""
+    candidates.extend(readme_links(text))
+    for link in dict.fromkeys(candidates):
+        if link in checked or len(checked)>=6:
+            continue
+        checked.add(link)
+        status = demo_status(link)
+        if status is None and previous and previous["live"] == link:
+            transient = True
+        if not status:
+            continue
+        content = extract(text)
+        tags = content["tags"] or list(dict.fromkeys(filter(None,[repo["language"],*repo["topics"]])))[:3]
+        picture = api(path+"/contents/portfolio.webp",optional=True)
+        card = dict(repo=name, live=link, pushed=repo["pushed_at"], tags=tags, intro=content["intro"] or (repo["description"] or "")[:240],
+                    detail=content["detail"], readmeStack=bool(content["tags"]))
+        if isinstance(picture,dict) and picture.get("type")=="file" and picture["size"]<=2000000:
+            card["image"]=picture["sha"]
+        elif previous and previous["live"] == link and previous.get("shot"):
+            card.update(shot=previous["shot"],captured=previous["captured"])
+        return card
     return previous if transient else None
 
 

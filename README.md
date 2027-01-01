@@ -16,7 +16,11 @@ I build full-stack web apps and interactive art. Explore my interactive projects
 
 ## Add a live project
 
-Create a public, non-fork repository under **Prajwal020**. Set its **About → Website** to the HTTPS demo URL, enable GitHub Pages, or include a link like `[Live demo](https://example.com/)` on a line in the README. The scanner tries Pages first, then Website, then labeled README links. Use the repository description and topics for the card. The gallery automatically takes a 1280 × 800 WebP screenshot of each public demo. To override it, put `portfolio.webp` at the repository root (8:5, up to 2 MB). The original demos keep their custom descriptions and Flowers keeps its curated lily close-up.
+Create a public, non-fork repository under **Prajwal020**. Set its **About → Website** to the HTTPS demo URL, enable GitHub Pages, or include a link like `[Live demo](https://example.com/)` on a line in the README. The scanner tries Pages first, then Website, then labeled README links. The sync extracts a short description from the opening paragraph or an **Overview** section. Explicit **Tech Stack**, **Technologies** or **Built With** lists take priority over technologies detected in prose. Cards show up to three badges and project details show up to eight. Keep the first paragraph focused and list your stack as comma-separated names for the best results.
+
+The parser uses Markdown text and technology matching without an external AI service. Missing fields fall back to GitHub metadata or the original curated copy. README changes are picked up on the next scan. Run `python scripts/test_readme.py` to check the parser.
+
+ The gallery automatically takes a 1280 × 800 WebP screenshot of each public demo. To override it, put `portfolio.webp` at the repository root (8:5, up to 2 MB). The original demos retain fallback copy and Flowers keeps its curated lily close-up.
 
 The sync checks for new demo URLs, repository pushes (with a five-minute deployment buffer), and previews older than seven days. The browser runs in a disposable container without repository credentials or workspace mounts. Failed captures retry on the next scan. Existing images remain available for the same URL, with a retro cover for new projects awaiting their first capture. Only publish demos suitable for a public screenshot.
 
