@@ -4,9 +4,16 @@
     "live": "https://prajwal020.github.io/Kolam-Writer/",
     "pushed": "2026-12-23T13:50:53Z",
     "tags": [
-      "TypeScript"
+      "TypeScript",
+      "Canvas",
+      "SVG",
+      "PWA",
+      "Vitest",
+      "Playwright"
     ],
-    "intro": "",
+    "intro": "Kolam Writer is a cultural, artistic, and mathematical studio \u2014 turning English, Kannada, Devanagari, Tamil, or Telugu names into deterministic kolam-inspired mirror curves.",
+    "detail": "",
+    "readmeStack": true,
     "shot": "530768895e9f6b560610212668a50f88da18fb8740d8f44b81c814069d1a6e2d",
     "captured": "2027-01-01T11:28:15+00:00"
   },
@@ -15,9 +22,17 @@
     "live": "https://prajwal020.github.io/Flowers/",
     "pushed": "2026-12-10T15:19:14Z",
     "tags": [
-      "JavaScript"
+      "WebGL",
+      "JavaScript",
+      "PWA",
+      "GLSL",
+      "HTML",
+      "Playwright",
+      "CSS"
     ],
-    "intro": "",
+    "intro": "An interactive procedural WebGL botanical museum, digital art gallery, offline card studio, and personalized bouquet gifting experience where 17 mathematical flower species bloom automatically from closed buds on load.",
+    "detail": "",
+    "readmeStack": true,
     "shot": "06a3c531a1d9384de4fc162cce22f3ed82516c85d4de2f51c3e29594585e633b",
     "captured": "2027-01-01T11:28:15+00:00"
   },
@@ -26,9 +41,16 @@
     "live": "https://prajwal020.github.io/Garden/",
     "pushed": "2026-12-17T11:11:44Z",
     "tags": [
-      "JavaScript"
+      "Canvas 2D",
+      "SVG",
+      "IndexedDB",
+      "JavaScript",
+      "HTML",
+      "Playwright"
     ],
-    "intro": "",
+    "intro": "Grow a botanical illustration from your words, then turn it into a print, a looping poster or a living letter.",
+    "detail": "",
+    "readmeStack": true,
     "shot": "fe9e84f1ca5755804763fd34a1a787ea86f5e46f51db8eb928935f6037234d9e",
     "captured": "2027-01-01T11:28:15+00:00"
   }
