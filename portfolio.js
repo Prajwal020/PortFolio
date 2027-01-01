@@ -41,7 +41,7 @@ function greet(){
 }
 $('.computer').onclick=greet;
 
-const projects=[
+const featured=[
   {title:'Type Garden',repo:'Garden',tags:['Canvas','SVG','Typography'],
    intro:'Grow vines and flowers around your words, then turn the lettering into a print or an animated letter.',
    detail:'Choose a garden style and type a short phrase. The lettering guides where leaves and flowers grow. In Studio, change the typeface, color and motion, then export a PNG or SVG.'},
@@ -52,20 +52,100 @@ const projects=[
    intro:'Turn a name in one of five scripts into a kolam-inspired pattern and print a guide to draw it by hand.',
    detail:'The studio maps letters to mirrors on a grid. The same name produces the same curves. Follow the decoder to see how the pattern forms or move the mirrors yourself. The encoding is a modern interpretation inspired by kolam.'}
 ].map(p=>({...p,live:'https://prajwal020.github.io/'+p.repo+'/',source:'https://github.com/Prajwal020/'+p.repo}));
-const links=p=>`<div><a href="${p.source}"><svg><use href="#git"/></svg>Source</a><a href="${p.live}">Live demo ↗</a></div>`;
-const preview=p=>`<img width="1280" height="800" loading="lazy" src="assets/${p.repo}.webp" alt="${p.title} interface">`;
-$('.grid').innerHTML=projects.map((p,i)=>`<article>
-<button class="cover" aria-label="Preview ${p.title}" data-index="${i}">${preview(p)}</button>
-<div class="info"><h3>${p.title}</h3><small>${p.tags.map(tag=>'<b>'+tag+'</b>').join('')}</small>
-<p>${p.intro}</p><button class="more" data-index="${i}">Project details +</button>${links(p)}</div></article>`).join('');
-$('.grid').onclick=e=>{
-  const button=e.target.closest('[data-index]');
-  if(!button)return;
-  const p=projects[button.dataset.index];
-  $('#case').innerHTML=preview(p)+`<div class="info"><h3 id="project-name">${p.title}</h3><p>${p.detail}</p>${links(p)}</div>`;
-  $('#detail').showModal();
-};
+
+const featuredByName=new Map(featured.map(p=>[p.repo,p]));
+const projectCache='portfolio-gallery-v1';
+let projects=[];
+function buildProject(row){
+  if(!/^[a-z0-9_.-]+$/i.test(row.repo)||row.repo.toLowerCase()==='portfolio')return null;
+  const url=new URL(row.live);
+  if(url.protocol!=='https:'||url.username||url.password)return null;
+  const source='https://github.com/Prajwal020/'+row.repo;
+  const custom=featuredByName.get(row.repo);
+  if(custom)return {...custom,live:url.href,image:'assets/'+row.repo+'.webp'};
+  const title=row.repo.replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
+  const tags=row.tags.slice(0,3);
+  const intro=row.intro||'Explore '+title+' in your browser or view the source on GitHub.';
+  const image=/^[a-f0-9]{40}$/.test(row.image)
+    ? 'https://raw.githubusercontent.com/Prajwal020/'+row.repo+'/HEAD/portfolio.webp?v='+row.image : '';
+  return {repo:row.repo,source,live:url.href,title,tags,intro,image,
+    detail:intro+' See the repository for the full documentation and latest changes.'};
+}
+function preview(container,p){
+  const art=document.createElement('div');
+  art.className='pixel-cover';
+  art.setAttribute('aria-hidden','true');
+  art.textContent='</>';
+  container.append(art);
+  if(!p.image)return;
+  const img=new Image(1280,800);
+  img.loading='lazy';
+  img.alt=p.title+' interface';
+  img.onerror=()=>img.replaceWith(art);
+  img.src=p.image;
+  art.replaceWith(img);
+}
+function info(container,p,expanded){
+  container.innerHTML='<div class="info"><h3></h3><small></small><p></p><div><a><svg><use href="#git"/></svg>Source</a><a>Live demo ↗</a></div></div>';
+  const box=container.firstChild;
+  const title=box.querySelector('h3');
+  title.textContent=p.title;
+  if(expanded)title.id='project-name';
+  for(const tag of p.tags){
+    const chip=document.createElement('b');
+    chip.textContent=tag;
+    box.querySelector('small').append(chip);
+  }
+  box.querySelector('p').textContent=expanded?p.detail:p.intro;
+  const [source,demo]=box.querySelectorAll('a');
+  source.href=p.source;
+  demo.href=p.live;
+}
+function showProjects(rows){
+  const next=rows.map(buildProject).filter(Boolean);
+  if(JSON.stringify(projects)===JSON.stringify(next)&&$('.grid').children.length)return;
+  const cards=next.map(p=>{
+    const card=document.createElement('article');
+    info(card,p,false);
+    const cover=document.createElement('button');
+    cover.className='cover';
+    cover.setAttribute('aria-label','Preview '+p.title);
+    preview(cover,p);
+    card.prepend(cover);
+    const more=document.createElement('button');
+    more.className='more';
+    more.textContent='Project details +';
+    card.querySelector('.info p').after(more);
+    cover.onclick=more.onclick=()=>{
+      info($('#case'),p,true);
+      const hero=document.createElement('div');
+      preview(hero,p);
+      $('#case').prepend(hero);
+      $('#detail').showModal();
+    };
+    return card;
+  });
+  projects=next;
+  $('.grid').replaceChildren(...cards);
+  if(!cards.length)$('.grid').textContent='No live demos right now. See all repositories above.';
+}
 $('#detail').onclick=e=>{if(e.target===$('#detail')) $('#detail').close()};
+try {showProjects(JSON.parse(localStorage.getItem(projectCache)||'null')??featured);}
+catch {showProjects(featured);}
+async function syncProjects(){
+  if(document.hidden)return;
+  try {
+    const response=await fetch('https://raw.githubusercontent.com/Prajwal020/PortFolio/projects-data/projects.json',
+      {cache:'no-cache',signal:AbortSignal.timeout(12000)});
+    if(!response.ok)return;
+    const rows=await response.json();
+    showProjects(rows);
+    localStorage.setItem(projectCache,JSON.stringify(rows));
+  } catch { /* The cached gallery remains usable offline. */ }
+}
+syncProjects();
+setInterval(syncProjects, 15*60*1000);
+document.addEventListener('visibilitychange',syncProjects);
 
 // The bundled snapshot also works offline and on the first deploy.
 const initialStats = {

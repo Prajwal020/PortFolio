@@ -14,6 +14,14 @@ I build full-stack web apps and interactive art. Explore my interactive projects
 | [Nocturne Herbarium](https://github.com/Prajwal020/Flowers) | Grows 17 kinds of digital flowers and lets visitors compose bouquets. [Explore the gallery](https://prajwal020.github.io/Flowers/) | WebGL |
 | [Kolam Writer](https://github.com/Prajwal020/Kolam-Writer) | Turns names in five scripts into kolam-inspired patterns with printable drawing guides. [Try the studio](https://prajwal020.github.io/Kolam-Writer/) | TypeScript, Canvas, SVG |
 
+## Add a live project
+
+Create a public, non-fork repository under **Prajwal020**. Set its **About → Website** to the HTTPS demo URL, enable GitHub Pages, or include a link like `[Live demo](https://example.com/)` on a line in the README. The scanner tries Pages first, then Website, then labeled README links. Use the repository description and topics for the card. Optionally add a `portfolio.webp` screenshot at the repository root (8:5, up to 2 MB). The three original demos keep their custom cards.
+
+[Sync demo projects](https://github.com/Prajwal020/PortFolio/actions/workflows/projects.yml) checks at minutes 12 and 42 of each hour. Use **Run workflow** for an earlier check, or send a GitHub repository dispatch event named `project-published`. Scheduling and CDN caching can delay publication. The gallery loads [projects.json](https://github.com/Prajwal020/PortFolio/blob/projects-data/projects.json) and retains the last successful list offline.
+
+Add the topic `portfolio-hide` to opt out. Archived and private repositories, forks and the portfolio itself are skipped. Only public HTTPS pages returning HTML qualify. Temporary server or network failures retain a previously verified link. Removing all demo links and disabling Pages removes the card.
+
 ## Run locally
 
 Download the repository or clone it with Git.
@@ -35,7 +43,7 @@ Open [index.html](index.html) in a browser with JavaScript enabled. The site use
 ## Maintenance
 
 - [index.html](index.html) contains the profile, résumé links, skills, experience and contact details.
-- [portfolio.js](portfolio.js) contains the project list, interactions and GitHub activity levels. Each featured repository needs a GitHub Pages demo and a matching WebP screenshot in [assets](assets).
+- [portfolio.js](portfolio.js) renders the gallery and supplies the original custom cards. Test [the scanner](scripts/projects.py) with `python scripts/projects.py`.
 - [Daily coding stats](https://github.com/Prajwal020/PortFolio/actions/workflows/stats.yml) runs at 06:17 IST (00:47 UTC) and supports **Run workflow**. The [updater](scripts/update-stats.mjs) reads public GitHub and LeetCode data and publishes [daily.json](https://github.com/Prajwal020/PortFolio/blob/stats-data/daily.json) on the separate `stats-data` branch. No personal access tokens are required.
 - Each card shows its last successful update. A failed source retains its previous data and triggers a workflow warning. Visitors see a cached or bundled snapshot if the data feed is unavailable. To test locally, run `node scripts/update-stats.mjs daily.json` with Node 22 or later.
 - Update the script and stylesheet version strings in the HTML when those files change. Check both themes and phone layouts before publishing.

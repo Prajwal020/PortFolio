@@ -208,3 +208,9 @@ main>section:not(.hero){padding:36px 0}
 @media(max-width:600px){.label{font-size:11px}.label span{font-size:18px}}
 
 #gh-date,#lc-date{margin-top:9px;color:var(--muted);font-size:13px}
+
+.pixel-cover{display:grid;place-items:center;aspect-ratio:8/5;font:bold 54px Consolas,monospace;color:#242229;text-shadow:4px 4px #ff763f;background:radial-gradient(#24222924 1px,transparent 1px) 0 0/16px 16px,#ffdeb9}
+.grid article:nth-child(3n+1) .pixel-cover{background-color:#d4e4ff}
+.grid article:nth-child(3n) .pixel-cover{background-color:#e2d7ff}
+.grid article,.info,#case{min-width:0;overflow-wrap:anywhere}
+.info small{min-width:0}

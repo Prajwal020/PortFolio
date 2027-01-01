@@ -1,0 +1,48 @@
+name: Sync demo projects
+on:
+  schedule:
+    - cron: '12,42 * * * *'
+  workflow_dispatch:
+  repository_dispatch:
+    types: [project-published]
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/projects.yml'
+      - 'scripts/projects.py'
+
+permissions:
+  contents: write
+concurrency:
+  group: gallery-feed
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Open gallery feed
+        run: |
+          if git show-ref --verify --quiet refs/remotes/origin/projects-data; then
+            git worktree add --detach feed origin/projects-data
+          else
+            git worktree add --orphan -b projects-data feed
+          fi
+      - name: Find public demos
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 scripts/projects.py feed/projects.json
+      - name: Publish changes
+        working-directory: feed
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add projects.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Sync public demos"
+            git push origin HEAD:refs/heads/projects-data
+          fi
