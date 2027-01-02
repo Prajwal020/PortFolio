@@ -316,20 +316,75 @@ $('#copy').onclick=async()=>{
   }
   setTimeout(()=>$('#copy').textContent='Copy email',2500);
 };
-$('#message').onsubmit=e=>{
-  e.preventDefault();
-  const data=new FormData(e.target);
-  const sender=String(data.get('sender')||'').trim();
-  const email=String(data.get('email')||'').trim();
-  const message=String(data.get('body')||'').trim();
-  if(!sender||!email||!message){
-    const empty=!sender?'sender':!email?'email':'body';
-    e.target.elements[empty].focus();
-    $('#notice').textContent='Please fill in your name, email and message.';
-    return;
+const form=$('#message');
+const send=$('#send');
+const draft=$('#draft');
+const notice=$('#notice');
+const fields=['name','email','message'].map(key=>form.elements.namedItem(key));
+const hint=notice.textContent;
+draft.hidden=false;
+
+function statusMessage(state,text){
+  form.dataset.state=state;
+  notice.textContent=text;
+}
+form.addEventListener('input',()=>{
+  if(form.dataset.state!=='sending')statusMessage('idle',hint);
+});
+
+function contactData(){
+  if(!form.reportValidity()||form.elements.botcheck.checked)return null;
+  const data=new FormData(form);
+  for(const field of fields){
+    const value=field.value.trim();
+    if(!value){
+      field.focus();
+      statusMessage('error','Please fill in your name, email and message.');
+      return null;
+    }
+    data.set(field.name,value);
   }
+  return data;
+}
+
+draft.onclick=()=>{
+  const data=contactData();
+  if(!data)return;
+  const sender=data.get('name');
   const subject='Project inquiry from '+sender;
-  const body=message+'\r\n\r\n'+sender+'\r\n'+email;
-  $('#notice').textContent='Send the draft in your email app. If it didn’t open, copy my address above.';
+  const body=data.get('message')+'\r\n\r\n'+sender+'\r\n'+data.get('email');
+  statusMessage('draft','Review and send the draft in your email app. If it didn’t open, copy my address above.');
   location.href='mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+};
+
+form.onsubmit=async event=>{
+  event.preventDefault();
+  if(send.disabled)return;
+  const data=contactData();
+  if(!data)return;
+  send.disabled=draft.disabled=true;
+  fields.forEach(field=>field.readOnly=true);
+  send.textContent='Sending…';
+  statusMessage('sending','Sending your message via Web3Forms…');
+  const controller=new AbortController();
+  const timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+    const response=await fetch(form.action,{
+      method:'POST',body:data,headers:{Accept:'application/json'},signal:controller.signal
+    });
+    const result=await response.json();
+    if(response.ok&&result.success===true){
+      form.reset();
+      statusMessage('success','✓ Message sent. Thanks for getting in touch!');
+    }else{
+      statusMessage('error','Message not sent. Try again or choose Open email draft.');
+    }
+  }catch{
+    statusMessage('error','I couldn’t confirm delivery. Your message is still here. You can open an email draft or copy my address above.');
+  }finally{
+    clearTimeout(timeout);
+    send.disabled=draft.disabled=false;
+    fields.forEach(field=>field.readOnly=false);
+    send.textContent='Send message';
+  }
 };

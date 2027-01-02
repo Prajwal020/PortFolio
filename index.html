@@ -17,7 +17,7 @@
 <meta property="og:image:alt" content="Prajwal Padmanabha Pujari developer portfolio hero preview with a pixel computer">
 <meta name="twitter:card" content="summary_large_image">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
-<link rel="stylesheet" href="style.css?v=61a51182b4">
+<link rel="stylesheet" href="style.css?v=ff746d8330">
 </head>
 <body id="home">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -111,15 +111,21 @@
 <path fill="#ff753f" stroke="#242229" stroke-width="3" d="M12 67 54 43 96 67Z"/>
 <path fill="#ff632f" d="M8 8h3v5h5v3h-5v5H8v-5H3v-3h5zm87-6h3v4h4v3h-4v4h-3V9h-4V6h4z"/>
 </svg>
-<form id="message">
-<label>Your name<input name="sender" required maxlength="80" autocomplete="name"></label>
+<form id="message" action="https://api.web3forms.com/submit" method="post">
+<input type="hidden" name="access_key" value="485b657d-3b2e-401e-bd35-2fd2212a2ba9">
+<input type="hidden" name="subject" value="Project inquiry from Prajwal’s portfolio">
+<input type="checkbox" name="botcheck" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
+<label>Your name<input name="name" required maxlength="80" autocomplete="name"></label>
 <label>Your email<input name="email" type="email" required maxlength="150" autocomplete="email"></label>
-<label>Message<textarea name="body" rows="4" required maxlength="1200"></textarea></label>
-<button class="button orange">Open email draft ↗</button>
-<p id="notice" role="status">Review and send the message in your email app.</p>
+<label>Message<textarea name="message" rows="4" required maxlength="1200"></textarea></label>
+<div class="send-actions">
+<button id="send" type="submit" class="button orange">Send message</button>
+<button id="draft" type="button" hidden>Open email draft ↗</button>
+</div>
+<p id="notice" role="status" aria-live="polite">Send directly via Web3Forms or open a draft in your email app.</p>
 </form></section>
 </main><dialog id="detail" aria-labelledby="project-name"><form method="dialog"><button aria-label="Close details">×</button></form><div id="case"></div></dialog>
 <footer class="wrap"><strong>Prajwal Padmanabha Pujari</strong><a href="#home">Back to top ↑</a></footer>
-<script src="portfolio.js?v=ad64dafbe3"></script>
+<script src="portfolio.js?v=ba00b1f981"></script>
 </body></html>
 

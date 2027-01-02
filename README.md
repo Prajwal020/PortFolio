@@ -44,7 +44,7 @@ Open [index.html](index.html) in a browser with JavaScript enabled. The site use
 - Toggle the theme in the header. The browser saves the preference locally.
 - Select a project screenshot to open its details. Press Escape to close.
 - Try `help`, `skills`, `projects`, `theme` or `hello` in the terminal. Commands run locally.
-- The contact form prepares a draft in the visitor’s email app. Visitors review and send it there. No server stores submissions.
+- The contact form sends the visitor’s name, email and message through [Web3Forms](https://docs.web3forms.com/getting-started/installation). A hidden checkbox filters basic spam. Visitors can also open a draft in their email app or copy the address. If you fork this site, replace the public form access key and contact details in `index.html` before publishing.
 
 ## Maintenance
 
