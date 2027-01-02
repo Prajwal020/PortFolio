@@ -133,12 +133,14 @@ def project(repo, previous):
         content = extract(text)
         tags = content["tags"] or list(dict.fromkeys(filter(None,[repo["language"],*repo["topics"]])))[:3]
         picture = api(path+"/contents/portfolio.webp",optional=True)
-        card = dict(repo=name, live=link, pushed=repo["pushed_at"], tags=tags, intro=content["intro"] or (repo["description"] or "")[:240],
+        card = dict(repo=name, live=link, stars=repo.get("stargazers_count",0), pushed=repo["pushed_at"], tags=tags, intro=content["intro"] or (repo["description"] or "")[:240],
                     detail=content["detail"], readmeStack=content["explicitStack"])
         if isinstance(picture,dict) and picture.get("type")=="file" and picture["size"]<=2000000:
             card["image"]=picture["sha"]
         elif previous and normalize_url(previous["live"]) == key and previous.get("shot"):
             card.update(shot=previous["shot"],captured=previous["captured"])
+            if "hover" in previous:
+                card["hover"]=previous["hover"]
         return card
     return previous if transient else None
 

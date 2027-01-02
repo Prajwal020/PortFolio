@@ -94,7 +94,20 @@ async def capture(url):
             picture = Image.open(io.BytesIO(png)).convert("RGB")
             if max(ImageStat.Stat(picture).stddev)<4:
                 raise ValueError("Nearly blank preview")
+            # A second optional frame shows actual content below the fold on hover.
             picture.save(sys.stdout.buffer,format="WEBP",quality=86)
+            try:
+                await page.evaluate("window.scrollTo({top: 660, behavior: 'instant'})")
+                await page.wait_for_timeout(900)
+                if await page.locator('input[type="password"]:visible').count():
+                    return
+                frame=await page.screenshot(animations="disabled",timeout=8000)
+                detail=Image.open(io.BytesIO(frame)).convert("RGB")
+                if max(ImageStat.Stat(detail).stddev)>4 and frame!=png:
+                    detail.thumbnail((800,500))
+                    detail.save(sys.stdout.buffer,format="WEBP",quality=78)
+            except Exception:
+                print("Optional hover frame unavailable",file=sys.stderr)
         finally:
             await browser.close()
 

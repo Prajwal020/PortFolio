@@ -29,10 +29,19 @@ async function github() {
   const stars = repos.reduce((n, r) => n + r.stargazers_count, 0);
   const html = await (await request('https://github.com/users/Prajwal020/contributions')).text();
   const calendar = new Map();
+  const counts = new Map();
+  const tips = new Map();
+  for (const [,tag,total] of html.matchAll(/<tool-tip\b([^>]*)>\s*(No|[\d,]+) contributions? on /gi)) {
+    const id = tag.match(/\bfor="([^"]+)"/)?.[1];
+    if (id) tips.set(id, total.toLowerCase()==='no' ? 0 : Number(total.replaceAll(',','')));
+  }
   for (const [tag] of html.matchAll(/<td\b[^>]*>/g)) {
     const date = tag.match(/data-date="([0-9-]+)"/)?.[1];
     const level = tag.match(/data-level="([0-4])"/)?.[1];
-    if (date && level) calendar.set(date, level);
+    if (date && level) {
+      calendar.set(date, level);
+      counts.set(date, tips.get(tag.match(/\bid="([^"]+)"/)?.[1]));
+    }
   }
   const dates = [...calendar.keys()].sort();
   const start = dates[0];
@@ -40,7 +49,14 @@ async function github() {
   if (!repos.length || !Number.isInteger(stars) || dates.length < 365 || dates.length > 372 ||
     end - Date.parse(start) !== (dates.length - 1) * 86400000 || Math.abs(end - Date.parse(day)) > 86400000)
     throw Error('Incomplete GitHub activity');
-  return { date: day, repositories: repos.length, stars, start, levels: dates.map(d => calendar.get(d)).join('') };
+  const daily = dates.map(d=>counts.get(d));
+  if (!daily.every(n=>Number.isSafeInteger(n) && n>=0)) throw Error('Missing daily contribution counts');
+  const languages = {};
+  for (const {language} of repos) {
+    if (language) languages[language]=(languages[language]||0)+1;
+  }
+  return { date: day, repositories: repos.length, stars, start, daily, languages,
+    levels: dates.map(d => calendar.get(d)).join('') };
 }
 
 async function leetcode() {
@@ -67,7 +83,7 @@ for (const [key, load] of Object.entries({ github, leetcode })) {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       data[key] = await load();
-      console.log(key, JSON.stringify({ ...data[key], levels: undefined }));
+      console.log(key, JSON.stringify({ ...data[key], levels: undefined, daily: undefined }));
       break;
     } catch (error) {
       console.warn(key, error.message);
