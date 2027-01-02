@@ -319,10 +319,11 @@ $('#copy').onclick=async()=>{
 const form=$('#message');
 const send=$('#send');
 const draft=$('#draft');
+const gmail=$('#gmail');
 const notice=$('#notice');
 const fields=['name','email','message'].map(key=>form.elements.namedItem(key));
 const hint=notice.textContent;
-draft.hidden=false;
+gmail.hidden=draft.hidden=false;
 
 function statusMessage(state,text){
   form.dataset.state=state;
@@ -347,22 +348,31 @@ function contactData(){
   return data;
 }
 
-draft.onclick=()=>{
+function openDraft(inBrowser){
   const data=contactData();
   if(!data)return;
   const sender=data.get('name');
   const subject='Project inquiry from '+sender;
   const body=data.get('message')+'\r\n\r\n'+sender+'\r\n'+data.get('email');
-  statusMessage('draft','Review and send the draft in your email app. If it didn’t open, copy my address above.');
+  if(inBrowser){
+    const compose=new URL('https://mail.google.com/mail/');
+    compose.search=new URLSearchParams({view:'cm',fs:'1',to:address,su:subject,body});
+    window.open(compose.href,'_blank','noopener,noreferrer');
+    statusMessage('draft','Review and send in Gmail. If no tab opened, allow pop-ups or use Send message.');
+    return;
+  }
+  statusMessage('draft','Review and send in your mail app. If nothing opened, choose Open Gmail or Send message.');
   location.href='mailto:'+address+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-};
+}
+gmail.onclick=()=>openDraft(true);
+draft.onclick=()=>openDraft(false);
 
 form.onsubmit=async event=>{
   event.preventDefault();
   if(send.disabled)return;
   const data=contactData();
   if(!data)return;
-  send.disabled=draft.disabled=true;
+  send.disabled=gmail.disabled=draft.disabled=true;
   fields.forEach(field=>field.readOnly=true);
   send.textContent='Sending…';
   statusMessage('sending','Sending your message via Web3Forms…');
@@ -377,13 +387,13 @@ form.onsubmit=async event=>{
       form.reset();
       statusMessage('success','✓ Message sent. Thanks for getting in touch!');
     }else{
-      statusMessage('error','Message not sent. Try again or choose Open email draft.');
+      statusMessage('error','Message not sent. Try again or choose Open Gmail.');
     }
   }catch{
-    statusMessage('error','I couldn’t confirm delivery. Your message is still here. You can open an email draft or copy my address above.');
+    statusMessage('error','I couldn’t confirm delivery. Your message is still here. You can open Gmail or copy my address above.');
   }finally{
     clearTimeout(timeout);
-    send.disabled=draft.disabled=false;
+    send.disabled=gmail.disabled=draft.disabled=false;
     fields.forEach(field=>field.readOnly=false);
     send.textContent='Send message';
   }

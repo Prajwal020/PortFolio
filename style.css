@@ -205,10 +205,10 @@ main > #skills { border-top: 0; }
   -webkit-text-fill-color: var(--ink);
   caret-color: var(--ink);
 }
-.send-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 18px 24px; }
+.send-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; }
 #message button { margin: 0; }
-#draft { color: var(--rust); font-size: 15px; padding: 8px 0; }
-#draft:hover { text-decoration: underline; }
+.send-actions button[type="button"] { color: var(--rust); font-size: 15px; padding: 8px 0; }
+.send-actions button[type="button"]:hover { text-decoration: underline; }
 #message button:disabled { cursor: wait; opacity: .75; }
 #message[data-state="error"] #notice { color: var(--rust); }
 #message[data-state="success"] #notice { color: var(--ink); font-weight: 700; }
