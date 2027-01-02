@@ -125,8 +125,9 @@ function info(container,p,expanded){
 function showProjects(rows){
   const next=rows.map(buildProject).filter(Boolean);
   if(JSON.stringify(projects)===JSON.stringify(next)&&$('.grid').children.length)return;
-  const cards=next.map(p=>{
+  const cards=next.map((p,i)=>{
     const card=document.createElement('article');
+    card.dataset.index=i;
     info(card,p,false);
     const cover=document.createElement('button');
     cover.className='cover';
@@ -202,7 +203,7 @@ function renderGitHub(g){
   $('#gh-date').textContent=updated(g.date);
   $('#gh-count').textContent=g.repositories+' public repositories · '+g.stars+(g.stars===1?' star':' stars');
   $('#map').replaceChildren(cells);
-  githubCharts(g,dateAt);
+  githubCharts(g,dateAt);window.onActivity?.('github',g);
   $('#days').textContent=g.levels.replaceAll('0','').length+' active days · '+month(0)+' – '+month(g.levels.length-1);
 }
 function renderLeetCode(l){
@@ -210,7 +211,7 @@ function renderLeetCode(l){
   if (!isIsoDate(l.date)||!numbers.every(n=>Number.isInteger(n)&&n>=0)||l.total!==l.easy+l.medium+l.hard)return;
   $('#lc-date').textContent=updated(l.date);
   $('#lc-count').textContent=l.total+' solved · '+l.streak+'-day streak'+(l.rating?' · Rating '+l.rating:'');
-  leetcodeChart(l);
+  leetcodeChart(l);window.onActivity?.('leetcode',l);
   const bars=[...$('.meter').querySelectorAll('i')];
   bars.forEach((bar,i)=>{bar.hidden=numbers[i]===0;});
   const active=numbers.filter(n=>n>0);

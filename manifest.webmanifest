@@ -1,5 +1,5 @@
 {
-  "name":"Prajwal Pujari · Developer Portfolio",
+  "name":"Prajwal OS · Developer Portfolio",
   "short_name":"Prajwal",
   "start_url":"./",
   "scope":"./",
@@ -11,7 +11,7 @@
     {"src":"assets/pixel/icon-512.png","type":"image/png","sizes":"512x512"}
   ],
   "shortcuts":[
-    {"name":"Projects","url":"./#projects"},
-    {"name":"Contact","url":"./#contact"}
+    {"name":"Projects","url":"./?app=projects"},
+    {"name":"Contact","url":"./?app=contact"}
   ]
 }

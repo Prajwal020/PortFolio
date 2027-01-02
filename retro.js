@@ -43,6 +43,7 @@ crt(saved.get('crt')==='yes');
 $('#crt').onclick=()=>crt(!root.classList.contains('crt'));
 $('#desk-theme').onclick=()=>theme.click();
 function goTo(id){
+  if(window.routeSection){window.routeSection(id);return}
   if(desk.open)desk.close();
   if(selectedProject){location.href=location.pathname+'#'+id;return}
   const section=document.getElementById(id);
@@ -103,10 +104,12 @@ for(const [icon,name] of apps){
 }
 $('#desk-home').onclick=homeScreen;
 function openDesk(){
+  if(mode!=='classic'){location.href='?view=os';return}
   greet();homeScreen();desk.showModal();
 }
 pc.onclick=openDesk;
 function printResume(){
+  if(mode==='os'||mode==='terminal'){location.href='?view=recruiter&print=1';return}
   if(selectedProject){location.href='?print=1';return}
   window.print();
 }
@@ -152,17 +155,18 @@ function run(value){
   position=past.length;
   if(cmd==='clear'){log.textContent='';return}
   writeLog('$ '+cmd);
+  if(window.extraCommand?.(cmd))return;
   if(Object.hasOwn(sectionsByCommand,cmd)){goTo(sectionsByCommand[cmd]);return}
   switch(cmd){
-    case 'help':writeLog(shortcuts.join(' · ')+'\nwhoami · neofetch · matrix · sound · crt · print · hello\nSecret cartridge: type game');break;
+    case 'help':writeLog(shortcuts.join(' · ')+'\ncoffee · theme random · fortune · uptime · sudo hire prajwal · arcade · recruiter · classic · open projects'+'\nwhoami · neofetch · matrix · sound · crt · print · hello\nSecret cartridge: type game');break;
     case 'whoami':writeLog('Prajwal Padmanabha Pujari · Software developer · Open to collaboration');break;
     case 'neofetch':writeLog(ascii);break;
-    case 'resume':openDesk();showApp('Résumé');break;
-    case 'desktop':openDesk();break;
+    case 'resume':if(mode==='classic'){openDesk();showApp('Résumé')}else goTo('resume');break;
+    case 'desktop':if(mode==='os')goTo('home');else openDesk();break;
     case 'sound':$('#sound').click();writeLog($('#sound').textContent);break;
     case 'theme':theme.click();writeLog('Theme changed.');break;
     case 'crt':$('#crt').click();writeLog($('#crt').textContent);break;
-    case 'print':window.print();break;
+    case 'print':printResume();break;
     case 'matrix':rain();break;
     case 'game':game();break;
     case 'hello':greet();writeLog('♥ Hello, visitor!');goTo('home');break;
@@ -187,11 +191,11 @@ input.addEventListener('keydown',e=>{
 });
 
 const choices=[
- ['Open pixel desktop',openDesk],['Terminal',()=>goTo('terminal')],
+ ['Prajwal OS',()=>{if(mode==='os')goTo('home');else location.href='?view=os'}],['Classic View',()=>location.href='?view=classic'],['Recruiter Mode',()=>location.href='?view=recruiter'],['Terminal Mode',()=>location.href='?view=terminal'],['Terminal',()=>goTo('terminal')],
  ...Object.entries(sectionsByCommand).map(([name,id])=>[name[0].toUpperCase()+name.slice(1),()=>goTo(id)]),
  ['View résumé',()=>location.href=$('#resume').href],['Print résumé',printResume],
  ['Switch theme',()=>theme.click()],['Toggle CRT scanlines',()=>$('#crt').click()],
- ['Toggle typing sounds',()=>$('#sound').click()],['Desktop settings',()=>{openDesk();showApp('Settings')}]
+ ['Toggle typing sounds',()=>$('#sound').click()],['Desktop settings',()=>{if(mode==='classic'){openDesk();showApp('Settings')}else goTo('settings')}]
 ];
 function search(){
   const list=$('#choices');
@@ -226,7 +230,7 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('scroll',()=>$('#up').hidden=scrollY<650,{passive:true});
 if(new URLSearchParams(location.search).has('print'))window.addEventListener('load',()=>window.print());
-if(!selectedProject&&!saved.get('intro-seen')&&!reduced.matches){
+if(mode==='classic'&&!selectedProject&&!saved.get('intro-seen')&&!reduced.matches){
   pc.classList.add('boot');
   saved.set('intro-seen','yes');
   setTimeout(()=>pc.classList.remove('boot'),1100);
@@ -284,6 +288,7 @@ function game(){
   function update(){
     hud.textContent='★ '+score+' / 10   ♥ '+hp;
     if(score>=10||hp===0){
+      window.recordScore?.('Star Dash',score);
       running=false;
       hud.textContent+=(score>=10?' · You win!':' · Game over');
       start.textContent='Play again';

@@ -1,10 +1,21 @@
-# Prajwal Padmanabha Pujari · Developer portfolio
+# Prajwal OS · Prajwal Padmanabha Pujari
 
 I build full-stack web apps and interactive art. Explore my interactive projects, technical skills, coding activity and résumé timeline. I’m open to collaborating on software projects.
 
 [Live portfolio](https://prajwal020.github.io/PortFolio/) · [Résumé](https://drive.google.com/file/d/1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp/view?usp=sharing) · [GitHub](https://github.com/Prajwal020) · [LeetCode](https://leetcode.com/u/PujariPajju/)
 
-![Portfolio with a pixel computer, terminal shortcuts, technical skills and live projects](docs/preview.png)
+![Prajwal OS desktop with the welcome window, app shortcuts, India clock and coding activity](docs/preview.png)
+
+## Choose a view
+
+| View | What opens |
+| --- | --- |
+| [Prajwal OS](https://prajwal020.github.io/PortFolio/) | A retro desktop with movable windows. Phones open a swipeable launcher with a dock and recent apps. |
+| [Classic View](https://prajwal020.github.io/PortFolio/?view=classic) | The original scrolling portfolio with the terminal below About Me. Existing section links still work. |
+| [Recruiter Mode](https://prajwal020.github.io/PortFolio/?view=recruiter) | A printable overview with experience, education, skills, demo links, résumé and contact options. |
+| [Terminal Mode](https://prajwal020.github.io/PortFolio/?view=terminal) | A full-screen shell. Try `help`, `projects`, `open resume` or `open contact`. |
+
+Open an app and copy the address bar to share it. Examples include [Projects](https://prajwal020.github.io/PortFolio/?app=projects), [Journey](https://prajwal020.github.io/PortFolio/?app=journey), [Awards](https://prajwal020.github.io/PortFolio/?app=achievements) and [Mail](https://prajwal020.github.io/PortFolio/?app=contact).
 
 ## Featured projects
 
@@ -41,9 +52,11 @@ Open [index.html](index.html) in a browser with JavaScript enabled. The site use
 
 ## Explore the site
 
-- Open the pixel computer for a miniature desktop. The toolbar switches between day and night and toggles CRT scanlines. The terminal stays below About Me.
+- Use **Start** to find every app. Drag a title bar to move a window, double-click it to maximize or restore it, and drag the bottom-right corner to resize. Use **Desktop** to minimize all windows. **Start → Shut down** only affects the portfolio.
+- Right-click the wallpaper or open **Settings** to change the scene, widgets, companion, sound and motion. Window positions, preferences, notifications and game scores stay in browser storage.
+- Search and sort the demo collection in **Projects**, open **Properties** for repository details, follow the milestones in **Journey**, or browse the read-only files in **Code Editor**.
 - Press **Ctrl/⌘ + K** for quick commands, **Alt + T** for the terminal, or **Alt + P** for projects. The terminal supports Tab completion, arrow-key history, `neofetch`, `matrix` and optional key sounds.
-- Play **Star Dash** from the desktop or type `game`. Move with the arrow keys, A/D or a drag. Catch ten stars before losing three lives.
+- The **Arcade** includes Star Dash, Bug Hunter, Code Rush, Memory Grid and Pixel Garden. In Star Dash, use the arrow keys, A/D or drag to catch ten stars before losing three lives.
 - Filter projects by technology, select a title to open a shareable project page, or expand its screenshot. The three original pages include case studies. New projects use their GitHub metadata until a study is added in [gallery.js](gallery.js).
 - The daily feed includes exact contribution counts and the primary language of each public repository. The monthly chart covers the latest twelve calendar months, including the current partial month. The LeetCode ring shows the difficulty mix of solved problems.
 - **Print résumé** produces a printable summary of the portfolio. **Save contact** downloads [a vCard](prajwal.vcf).
@@ -56,6 +69,8 @@ Open [index.html](index.html) in a browser with JavaScript enabled. The site use
 - The contact form sends the visitor’s name, email and message through [Web3Forms](https://docs.web3forms.com/getting-started/installation). A hidden checkbox filters basic spam. Visitors can also open a prefilled draft in Gmail or their mail app, or copy the address. Choosing **Open Gmail** passes the draft to Gmail in a new tab. If you fork this site, replace the public form access key and contact details in `index.html` before publishing.
 
 ## Maintenance
+
+- [os.js](os.js) manages windows, widgets, notifications, the launcher and navigation. [os.css](os.css) styles the desktop, apps and alternate views. [apps.js](apps.js) builds the shared portfolio views and [arcade.js](arcade.js) runs the arcade. Run `python scripts/version.py` after changing site assets to refresh the offline cache and asset URLs.
 
 - [index.html](index.html) contains the profile, résumé links, skills, experience and contact details.
 - [portfolio.js](portfolio.js) renders the gallery and supplies the original custom cards. Test [the scanner](scripts/projects.py) with `python scripts/projects.py`.

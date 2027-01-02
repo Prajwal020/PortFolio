@@ -12,7 +12,7 @@ def digest(file):
     return hashlib.sha256(data).hexdigest()[:10]
 
 
-scripts = ["gallery.js", "charts.js", "portfolio.js", "retro.js", "style.css", "retro.css"]
+scripts = ["gallery.js", "charts.js", "portfolio.js", "retro.js", "os.js", "apps.js", "arcade.js", "os.css", "style.css", "retro.css"]
 for file in ("index.html", "404.html"):
     path = Path(file)
     html = path.read_text(encoding="utf8")

@@ -78,9 +78,11 @@ function setupGallery(){
   function apply(tag){
     filter=tag;
     buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.textContent===tag)));
-    document.querySelectorAll('.grid article').forEach((card,i)=>{
+    document.querySelectorAll('.grid article').forEach(card=>{
+      const i=Number(card.dataset.index);
       card.hidden=tag!=='All'&&!projects[i].tags.includes(tag);
     });
+    window.onGallery?.();
   }
   controls.replaceChildren(...buttons);
   controls.hidden=!projects.length;

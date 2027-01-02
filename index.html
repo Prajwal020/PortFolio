@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://prajwal020.github.io/PortFolio/docs/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Prajwal Padmanabha Pujari developer portfolio hero preview with a pixel computer">
+<meta property="og:image:alt" content="Prajwal OS desktop with a pixel computer, portfolio apps and coding activity">
 <meta name="twitter:card" content="summary_large_image">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
 <link rel="stylesheet" href="style.css?v=f9d8be1da4">
@@ -22,14 +22,53 @@
 <meta name="theme-color" content="#242229">
 <link rel="apple-touch-icon" href="assets/pixel/icon-192.png">
 <link rel="stylesheet" href="retro.css?v=250e2fd01d">
+<link rel="stylesheet" href="os.css?v=d59f08879c">
+<script>
+const params=new URLSearchParams(location.search);
+const requested=params.get('view');
+const mode=params.has('project')||(params.has('print')&&!requested)?'classic':
+  ['classic','terminal','recruiter'].includes(requested)?requested:
+  location.hash&&!params.has('app')&&!requested?'classic':'os';
+document.documentElement.dataset.view=mode;
+</script>
 </head>
 <body id="home">
+<div id="system" hidden>
+  <div class="osbar">
+    <button id="brand-os" aria-label="Show desktop"><img src="favicon.svg" alt=""><b>Prajwal OS</b></button>
+    <div id="view-links"></div>
+    <div class="tray">
+      <button id="os-sound" aria-label="Toggle typing sounds" title="Typing sounds"></button>
+      <button id="os-bell" aria-label="Notifications" title="Notifications"></button>
+      <button id="os-time" title="Open calendar"></button>
+    </div>
+  </div>
+  <div id="surface">
+      <div id="sky" aria-hidden="true"><div></div><div></div><div></div></div>
+      <div class="pocket-card"><b>Hi, I’m Prajwal<span>.</span></b><p>Software developer · Open to collaboration</p><a href="?view=recruiter">Recruiter Mode →</a></div>
+    <div id="launchers"></div>
+    <div id="dots"></div>
+    <div id="widgets"></div>
+    <button id="buddy" aria-label="Talk to the desktop companion"><img src="assets/pixel/rocket.png" alt=""><span hidden></span></button>
+    <div id="windows"></div>
+  </div>
+  <div id="task"><button id="start"><img src="favicon.svg" alt="">Start</button><div id="tasks"></div>
+    <div id="dock"></div>
+    <button id="os-recent">Recent</button>
+    <button id="os-command" title="Quick commands">Ctrl K</button>
+    <button id="show-desktop">Desktop</button>
+  </div>
+  <div id="popup" hidden></div>
+  <div id="toast" role="status" hidden></div>
+</div>
+<div id="alternate" hidden></div>
+<dialog id="power-dialog" aria-label="Power menu"></dialog>
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
 <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="2.2"/></symbol>
 <symbol id="git" viewBox="0 0 24 24"><path fill="currentColor" d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.57.1.78-.25.78-.56v-2.14c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.27-5.24-5.68 0-1.26.45-2.29 1.19-3.1-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.24 2.76.12 3.05a4.48 4.48 0 0 1 1.18 3.1c0 4.42-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.14c0 .31.2.67.79.56A11.5 11.5 0 0 0 12 .7Z"/></symbol>
 </svg>
 <a class="skip" href="#main">Skip to content</a><div id="progress"></div><header><div class="wrap bar">
-<a class="brand" href="#home"><svg viewBox="0 0 32 28" aria-hidden="true"><path fill="#ff642f" d="M5 0h3v4H5zm19 0h3v4h-3zM8 4h3v3h10V4h3v3h3v4h3v4h2v9h-4v-6h-2v6h-4v-3H10v3H6v-6H4v6H0v-9h2v-4h3V7h3zm1 20h5v3H9zm9 0h5v3h-5z"/><path d="M8 12h4v5H8zm12 0h4v5h-4z"/></svg>Prajwal</a>
+<a class="brand" href="?view=os" title="Open Prajwal OS"><svg viewBox="0 0 32 28" aria-hidden="true"><path fill="#ff642f" d="M5 0h3v4H5zm19 0h3v4h-3zM8 4h3v3h10V4h3v3h3v4h3v4h2v9h-4v-6h-2v6h-4v-3H10v3H6v-6H4v6H0v-9h2v-4h3V7h3zm1 20h5v3H9zm9 0h5v3h-5z"/><path d="M8 12h4v5H8zm12 0h4v5h-4z"/></svg>Prajwal</a>
 <nav><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#stats">Stats</a><a href="#experience">Journey</a><a href="#contact">Contact</a></nav>
 <div class="tools"><button id="search" title="Quick commands (Ctrl + K)" aria-label="Quick commands" aria-keyshortcuts="Control+k Meta+k">Ctrl K</button><button id="theme" aria-label="Toggle dark mode">☾</button>
 <a class="button dark" id="resume" href="https://drive.google.com/file/d/1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp/view?usp=sharing">Résumé <svg><use href="#arrow"/></svg></a>
@@ -154,10 +193,13 @@
 <div id="choices"></div></dialog>
 <dialog id="screen" class="window" aria-label="Full screen viewer"><button data-close aria-label="Close viewer">×</button><div id="stage"></div></dialog>
 <a href="#home" id="up" aria-label="Back to top" hidden>↑</a>
-<footer class="wrap"><strong>Prajwal Padmanabha Pujari</strong><button id="install" hidden>Install app</button><button id="settings">Commands &amp; settings</button><a href="#home">Back to top ↑</a></footer>
-<script src="gallery.js?v=fe340cc7d0"></script>
+<footer class="wrap"><strong>Prajwal Padmanabha Pujari</strong><button id="install" hidden>Install app</button><a href="?view=os">Prajwal OS</a><button id="settings">Commands &amp; settings</button><a href="#home">Back to top ↑</a></footer>
+<script src="gallery.js?v=298534e631"></script>
 <script src="charts.js?v=87e90d5a88"></script>
-<script src="portfolio.js?v=6d75720ac8"></script>
-<script src="retro.js?v=a80e2f4944"></script>
+<script src="portfolio.js?v=ce73a7d279"></script>
+<script src="retro.js?v=31e3ff7257"></script>
+<script src="arcade.js?v=f51704bc2a"></script>
+<script src="apps.js?v=30a448a34f"></script>
+<script src="os.js?v=edab87d324"></script>
 </body></html>
 
