@@ -4,7 +4,7 @@ I build full-stack web apps and interactive art. Explore my interactive projects
 
 [Live portfolio](https://prajwal020.github.io/PortFolio/) · [Résumé](https://drive.google.com/file/d/1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp/view?usp=sharing) · [GitHub](https://github.com/Prajwal020) · [LeetCode](https://leetcode.com/u/PujariPajju/)
 
-![Portfolio with a pixel computer, skills and three demo previews](docs/preview.png)
+![Portfolio with a pixel computer, terminal shortcuts, technical skills and live projects](docs/preview.png)
 
 ## Featured projects
 

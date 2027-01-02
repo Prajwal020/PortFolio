@@ -273,25 +273,29 @@ if('IntersectionObserver' in window && !reduced.matches){
   document.querySelectorAll('main>section:not(.hero)').forEach(section=>observer.observe(section));
 }
 
-const commands=['about','skills','projects','stats','experience','contact','theme','clear'];
+const commands=['skills','projects','stats','experience','contact','about','theme','clear'];
 function run(input){
   const cmd=input.trim().toLowerCase();
   const log=$('#log');
   $('#cmd').value='';
   if(cmd==='clear'){log.textContent='';return}
+  let destination;
   let result='Try help for available commands.';
   if(cmd==='help')result=commands.join(' · ')+'  |  Hint: say hello.';
   else if(cmd==='theme'){theme.click();result='Theme changed.';}
   else if(cmd==='hello'){greet();result='♥ Hello, visitor!';$('#home').scrollIntoView();}
   else if(commands.includes(cmd)){
-    const section=$('#'+cmd);
-    section.scrollIntoView();
-    section.setAttribute('tabindex','-1');
-    section.focus({preventScroll:true});
+    destination=$('#'+cmd);
     result='Opened '+cmd+'.';
   }
   log.textContent=(log.textContent+'\n$ '+cmd+'  '+result).split('\n').slice(-6).join('\n');
   log.scrollTop=log.scrollHeight;
+  // The log can grow and move the destination further down the page.
+  if(destination){
+    destination.setAttribute('tabindex','-1');
+    destination.focus({preventScroll:true});
+    destination.scrollIntoView();
+  }
 }
 commands.forEach(command=>{
   const key=document.createElement('button');
