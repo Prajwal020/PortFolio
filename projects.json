@@ -2,6 +2,7 @@
   {
     "repo": "Kolam-Writer",
     "live": "https://prajwal020.github.io/Kolam-Writer/",
+    "stars": 0,
     "pushed": "2026-12-23T13:50:53Z",
     "tags": [
       "TypeScript",
@@ -15,11 +16,13 @@
     "detail": "",
     "readmeStack": false,
     "shot": "530768895e9f6b560610212668a50f88da18fb8740d8f44b81c814069d1a6e2d",
-    "captured": "2027-01-01T11:28:15+00:00"
+    "captured": "2027-01-02T10:39:22+00:00",
+    "hover": "00730b7167d67d57dfa92a61416a409f2864a1d8604ba3ce3959c680040bde6f"
   },
   {
     "repo": "Flowers",
     "live": "https://prajwal020.github.io/Flowers/",
+    "stars": 1,
     "pushed": "2026-12-10T15:19:14Z",
     "tags": [
       "WebGL",
@@ -33,12 +36,14 @@
     "intro": "An interactive procedural WebGL botanical museum, digital art gallery, offline card studio, and personalized bouquet gifting experience where 17 mathematical flower species bloom automatically from closed buds on load.",
     "detail": "",
     "readmeStack": false,
-    "shot": "06a3c531a1d9384de4fc162cce22f3ed82516c85d4de2f51c3e29594585e633b",
-    "captured": "2027-01-01T11:28:15+00:00"
+    "shot": "1e90e04d094b26beed9df2c1fbbf91c3ccc6f7691f26029a118c928ca76463ab",
+    "captured": "2027-01-02T10:39:22+00:00",
+    "hover": "e91904b9299de2097ea18f213eb9c29b7f1fc4e04ece4a54714dc72607f839c8"
   },
   {
     "repo": "Garden",
     "live": "https://prajwal020.github.io/Garden/",
+    "stars": 1,
     "pushed": "2027-01-01T13:05:50Z",
     "tags": [
       "Canvas 2D",
@@ -51,7 +56,8 @@
     "intro": "Grow a botanical illustration from your words, then turn it into a print, a looping poster or a living letter.",
     "detail": "",
     "readmeStack": false,
-    "shot": "a7af7ae192234322fd22e1f2423d1b898022798a8c41937ad750673b182e810d",
-    "captured": "2027-01-01T13:44:16+00:00"
+    "shot": "671035d836e5bf1d2eed6ff190677e50446eabf646a3f6a07c9906a30e8daaf7",
+    "captured": "2027-01-02T10:39:22+00:00",
+    "hover": "36191c6eb9e55b05658238ecddad16f9c011032d2dab823bb7ad5d94742f33d3"
   }
 ]
