@@ -107,7 +107,6 @@ function openDesk(){
   if(mode!=='classic'){location.href='?view=os';return}
   greet();homeScreen();desk.showModal();
 }
-pc.onclick=openDesk;
 function printResume(){
   if(mode==='os'||mode==='terminal'){location.href='?view=recruiter&print=1';return}
   if(selectedProject){location.href='?print=1';return}
@@ -162,7 +161,7 @@ function run(value){
     case 'whoami':writeLog('Prajwal Padmanabha Pujari · Software developer · Open to collaboration');break;
     case 'neofetch':writeLog(ascii);break;
     case 'resume':if(mode==='classic'){openDesk();showApp('Résumé')}else goTo('resume');break;
-    case 'desktop':if(mode==='os')goTo('home');else openDesk();break;
+    case 'desktop':if(mode==='os')goTo('home');else location.href=pc.href;break;
     case 'sound':$('#sound').click();writeLog($('#sound').textContent);break;
     case 'theme':theme.click();writeLog('Theme changed.');break;
     case 'crt':$('#crt').click();writeLog($('#crt').textContent);break;
