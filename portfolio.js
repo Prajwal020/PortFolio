@@ -47,7 +47,7 @@ function greet(){
   clearTimeout(resetHeart);
   resetHeart=setTimeout(()=>pc.classList.remove('happy'),2200);
 }
-$('.computer').onclick=greet;
+
 
 const featured=[
   {title:'Type Garden',repo:'Garden',tags:['Canvas','SVG','Typography'],
@@ -59,7 +59,7 @@ const featured=[
   {title:'Kolam Writer',repo:'Kolam-Writer',tags:['TypeScript','Canvas','SVG'],
    intro:'Turn a name in one of five scripts into a kolam-inspired pattern and print a guide to draw it by hand.',
    detail:'The studio maps letters to mirrors on a grid. The same name produces the same curves. Follow the decoder to see how the pattern forms or move the mirrors yourself. The encoding is a modern interpretation inspired by kolam.'}
-].map(p=>({...p,live:'https://prajwal020.github.io/'+p.repo+'/',source:'https://github.com/Prajwal020/'+p.repo}));
+].map(p=>({...p,...{"Kolam-Writer": {"stars": 0, "pushed": "2026-12-23T13:50:53Z"}, "Flowers": {"stars": 1, "pushed": "2026-12-10T15:19:14Z"}, "Garden": {"stars": 1, "pushed": "2027-01-01T13:05:50Z"}}[p.repo],live:'https://prajwal020.github.io/'+p.repo+'/',source:'https://github.com/Prajwal020/'+p.repo}));
 
 const featuredByName=new Map(featured.map(p=>[p.repo,p]));
 const projectCache='portfolio-gallery-v1';
@@ -74,7 +74,7 @@ function buildProject(row){
   const manual=/^[a-f0-9]{40}$/.test(row.image)
     ? 'https://raw.githubusercontent.com/Prajwal020/'+row.repo+'/HEAD/portfolio.webp?v='+row.image : '';
   const shot=/^[a-f0-9]{64}$/.test(row.shot)
-    ? 'https://raw.githubusercontent.com/Prajwal020/PortFolio/projects-data/previews/'+row.shot+'.webp' : '';
+    ? 'https://raw.githubusercontent.com/Prajwal020/PortFolio/refs/heads/projects-data/previews/'+row.shot+'.webp' : '';
   const local=custom?'assets/'+row.repo+'.webp':'';
   // The lily close-up is a curated override for the text-heavy gallery landing page.
   const images=[manual,...(row.repo==='Flowers'?[local,shot]:[shot,local])].filter(Boolean);
@@ -82,7 +82,9 @@ function buildProject(row){
   const title=custom?.title || row.repo.replace(/[-_]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase());
   const tags=(row.readmeStack ? row.tags : custom?.tags || row.tags).slice(0,8);
   const intro=row.intro||custom?.intro||'Explore '+title+' in your browser or view the source on GitHub.';
-  return {repo:row.repo,source,live:url.href,title,tags,intro,images,
+  const hover=/^[a-f0-9]{64}$/.test(row.hover)
+    ? 'https://raw.githubusercontent.com/Prajwal020/PortFolio/refs/heads/projects-data/previews/'+row.hover+'.webp' : '';
+  return {repo:row.repo,source,live:url.href,title,tags,intro,images,hover,stars:row.stars??custom?.stars,pushed:row.pushed??custom?.pushed,
     detail:row.detail || custom?.detail || intro};
 }
 function preview(container,p){
@@ -94,6 +96,7 @@ function preview(container,p){
   if(!p.images.length)return;
   const img=new Image(1280,800);
   img.loading='lazy';
+  if(location.protocol!=='file:')img.crossOrigin='anonymous';
   img.alt=p.title+' interface';
   let index=0;
   img.onerror=()=>{
@@ -139,12 +142,15 @@ function showProjects(rows){
       const hero=document.createElement('div');
       preview(hero,p);
       $('#case').prepend(hero);
+      enrichDetail(p);
       $('#detail').showModal();
     };
+    enrich(card,p);
     return card;
   });
   projects=next;
   $('.grid').replaceChildren(...cards);
+  setupGallery();
   if(!cards.length)$('.grid').textContent='No live demos right now. See all repositories above.';
 }
 $('#detail').onclick=e=>{if(e.target===$('#detail')) $('#detail').close()};
@@ -157,7 +163,7 @@ async function syncProjects(force=false){
   if(!force&&now-lastProjectSync<60000)return;
   lastProjectSync=now;
   try {
-    const response=await fetch('https://raw.githubusercontent.com/Prajwal020/PortFolio/projects-data/projects.json',
+    const response=await fetch('https://raw.githubusercontent.com/Prajwal020/PortFolio/refs/heads/projects-data/projects.json',
       {cache:'no-cache',signal:AbortSignal.timeout(12000)});
     if(!response.ok)return;
     const rows=await response.json();
@@ -171,24 +177,7 @@ setInterval(()=>syncProjects(true), 15*60*1000);
 document.addEventListener('visibilitychange',()=>syncProjects(false));
 
 // The bundled snapshot also works offline and on the first deploy.
-const initialStats = {
-  "github": {
-    "date": "2027-01-01",
-    "repositories": 10,
-    "stars": 2,
-    "start": "2025-12-28",
-    "levels": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040200201000000000000000000000000000000000000000000000000000000000300000000000000000400000000000000000000000000003004420003421000004010000004"
-  },
-  "leetcode": {
-    "date": "2027-01-01",
-    "total": 237,
-    "easy": 146,
-    "medium": 73,
-    "hard": 18,
-    "streak": 21,
-    "rating": null
-  }
-};
+const initialStats = {"github":{"date":"2027-01-02","repositories":10,"stars":2,"start":"2025-12-28","daily":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,22,0,3,0,0,2,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,6,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,4,0,0,7,27,3,0,0,0,5,6,11,15,0,0,0,0,0,34,0,1,0,0,0,0,0,0,15,3],"languages":{"Python":3,"JavaScript":3,"TypeScript":1,"C#":1,"Apex":1},"levels":"00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000301001010000000000000000000000000000000000000000000000000000000001000000000000000001000000000000000000000000000010014100011220000040100000021"},"leetcode":{"date":"2027-01-02","total":237,"easy":146,"medium":73,"hard":18,"streak":21,"rating":null}};
 function isIsoDate(value){
   if(typeof value!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(value))return false;
   const time=Date.parse(value);
@@ -213,6 +202,7 @@ function renderGitHub(g){
   $('#gh-date').textContent=updated(g.date);
   $('#gh-count').textContent=g.repositories+' public repositories · '+g.stars+(g.stars===1?' star':' stars');
   $('#map').replaceChildren(cells);
+  githubCharts(g,dateAt);
   $('#days').textContent=g.levels.replaceAll('0','').length+' active days · '+month(0)+' – '+month(g.levels.length-1);
 }
 function renderLeetCode(l){
@@ -220,6 +210,7 @@ function renderLeetCode(l){
   if (!isIsoDate(l.date)||!numbers.every(n=>Number.isInteger(n)&&n>=0)||l.total!==l.easy+l.medium+l.hard)return;
   $('#lc-date').textContent=updated(l.date);
   $('#lc-count').textContent=l.total+' solved · '+l.streak+'-day streak'+(l.rating?' · Rating '+l.rating:'');
+  leetcodeChart(l);
   const bars=[...$('.meter').querySelectorAll('i')];
   bars.forEach((bar,i)=>{bar.hidden=numbers[i]===0;});
   const active=numbers.filter(n=>n>0);
@@ -228,7 +219,7 @@ function renderLeetCode(l){
 }
 function renderStats(stats){
   if(!stats||typeof stats!=='object'||Array.isArray(stats))return;
-  if(isIsoDate(stats.github?.date)&&stats.github.date>=initialStats.github.date)renderGitHub(stats.github);
+  if(isIsoDate(stats.github?.date)&&stats.github.date>=initialStats.github.date&&Array.isArray(stats.github.daily)&&stats.github.daily.length===stats.github.levels?.length)renderGitHub(stats.github);
   if(isIsoDate(stats.leetcode?.date)&&stats.leetcode.date>=initialStats.leetcode.date)renderLeetCode(stats.leetcode);
 }
 const statsKey='portfolio-daily-v1';
@@ -241,7 +232,7 @@ async function refreshStats(force=false){
   if(!force&&now-lastStatsSync<60000)return;
   lastStatsSync=now;
   try {
-    const url='https://raw.githubusercontent.com/Prajwal020/PortFolio/stats-data/daily.json';
+    const url='https://raw.githubusercontent.com/Prajwal020/PortFolio/refs/heads/stats-data/daily.json';
     const response=await fetch(url,{cache:'no-cache',signal:AbortSignal.timeout(12000)});
     if(!response.ok)return;
     const data=await response.json();
@@ -259,7 +250,7 @@ const sections=nav.map(link=>$(link.hash));
 function highlight(){
   const max=document.documentElement.scrollHeight-innerHeight;
   $('#progress').style.transform='scaleX('+(scrollY/Math.max(1,max))+')';
-  const index=scrollY>=max-2?nav.length-1:sections.reduce((current,section,i)=>
+  const index=selectedProject ? nav.findIndex(a=>a.hash==='#projects') : scrollY>=max-2?nav.length-1:sections.reduce((current,section,i)=>
     section.getBoundingClientRect().top<=innerHeight*.35?i:current,0);
   nav.forEach((link,i)=>link.classList.toggle('active',i===index));
 }
@@ -273,37 +264,6 @@ if('IntersectionObserver' in window && !reduced.matches){
   document.querySelectorAll('main>section:not(.hero)').forEach(section=>observer.observe(section));
 }
 
-const commands=['skills','projects','stats','experience','contact','about','theme','clear'];
-function run(input){
-  const cmd=input.trim().toLowerCase();
-  const log=$('#log');
-  $('#cmd').value='';
-  if(cmd==='clear'){log.textContent='';return}
-  let destination;
-  let result='Try help for available commands.';
-  if(cmd==='help')result=commands.join(' · ')+'  |  Hint: say hello.';
-  else if(cmd==='theme'){theme.click();result='Theme changed.';}
-  else if(cmd==='hello'){greet();result='♥ Hello, visitor!';$('#home').scrollIntoView();}
-  else if(commands.includes(cmd)){
-    destination=$('#'+cmd);
-    result='Opened '+cmd+'.';
-  }
-  log.textContent=(log.textContent+'\n$ '+cmd+'  '+result).split('\n').slice(-6).join('\n');
-  log.scrollTop=log.scrollHeight;
-  // The log can grow and move the destination further down the page.
-  if(destination){
-    destination.setAttribute('tabindex','-1');
-    destination.focus({preventScroll:true});
-    destination.scrollIntoView();
-  }
-}
-commands.forEach(command=>{
-  const key=document.createElement('button');
-  key.textContent=command;
-  key.onclick=()=>run(command);
-  $('#shortcuts').append(key);
-});
-$('#shell').onsubmit=e=>{e.preventDefault();run($('#cmd').value)};
 const address=$('.address').textContent;
 $('#copy').onclick=async()=>{
   try{await navigator.clipboard.writeText(address);$('#copy').textContent='Copied!';}

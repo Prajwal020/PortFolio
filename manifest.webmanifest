@@ -1,0 +1,17 @@
+{
+  "name":"Prajwal Pujari · Developer Portfolio",
+  "short_name":"Prajwal",
+  "start_url":"./",
+  "scope":"./",
+  "display":"standalone",
+  "background_color":"#fcf9f1",
+  "theme_color":"#242229",
+  "icons":[
+    {"src":"assets/pixel/icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"assets/pixel/icon-512.png","type":"image/png","sizes":"512x512"}
+  ],
+  "shortcuts":[
+    {"name":"Projects","url":"./#projects"},
+    {"name":"Contact","url":"./#contact"}
+  ]
+}

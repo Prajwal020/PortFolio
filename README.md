@@ -22,7 +22,7 @@ The parser uses Markdown text and technology matching without an external AI ser
 
  The gallery automatically takes a 1280 × 800 WebP screenshot of each public demo. To override it, put `portfolio.webp` at the repository root (8:5, up to 2 MB). The original demos retain fallback copy and Flowers keeps its curated lily close-up.
 
-The sync checks for new demo URLs, repository pushes (with a five-minute deployment buffer), and previews older than seven days. The browser runs in a disposable container without repository credentials or workspace mounts. Failed captures retry on the next scan. Existing images remain available for the same URL, with a retro cover for new projects awaiting their first capture. Only publish demos suitable for a public screenshot.
+An optional second screenshot from below the fold animates on hover. The sync checks for new demo URLs, repository pushes (with a five-minute deployment buffer), and previews older than seven days. The browser runs in a disposable container without repository credentials or workspace mounts. Failed captures retry on the next scan. Existing images remain available for the same URL, with a retro cover for new projects awaiting their first capture. Only publish demos suitable for a public screenshot.
 
 [Sync demo projects](https://github.com/Prajwal020/PortFolio/actions/workflows/projects.yml) checks every 3 hours (at minute 12 UTC). Use **Run workflow** for an earlier check, or send a GitHub repository dispatch event named `project-published`. Scheduling and CDN caching can delay publication. The gallery loads [projects.json](https://github.com/Prajwal020/PortFolio/blob/projects-data/projects.json) and retains the last successful list offline.
 
@@ -41,6 +41,15 @@ Open [index.html](index.html) in a browser with JavaScript enabled. The site use
 
 ## Explore the site
 
+- Open the pixel computer for a miniature desktop. The toolbar switches between day and night and toggles CRT scanlines. The terminal stays below About Me.
+- Press **Ctrl/⌘ + K** for quick commands, **Alt + T** for the terminal, or **Alt + P** for projects. The terminal supports Tab completion, arrow-key history, `neofetch`, `matrix` and optional key sounds.
+- Play **Star Dash** from the desktop or type `game`. Move with the arrow keys, A/D or a drag. Catch ten stars before losing three lives.
+- Filter projects by technology, select a title to open a shareable project page, or expand its screenshot. The three original pages include case studies. New projects use their GitHub metadata until a study is added in [gallery.js](gallery.js).
+- The daily feed includes exact contribution counts and the primary language of each public repository. The monthly chart covers the latest twelve calendar months, including the current partial month. The LeetCode ring shows the difficulty mix of solved problems.
+- **Print résumé** produces a printable summary of the portfolio. **Save contact** downloads [a vCard](prajwal.vcf).
+- To test installation and offline behavior locally, run `python -m http.server 8000 --bind 127.0.0.1` and open the local site. After the first online visit, the service worker caches the interface and viewed previews. Live demos, Google Drive and sending email still need a connection.
+- Visitor analytics are disabled. To opt in, set `goatcounterSite` in [retro.js](retro.js) to a GoatCounter site code. Do Not Track and Global Privacy Control opt-outs are respected.
+
 - Toggle the theme in the header. The browser saves the preference locally.
 - Select a project screenshot to open its details. Press Escape to close.
 - Try `help`, `skills`, `projects`, `theme` or `hello` in the terminal. Commands run locally.
@@ -52,7 +61,7 @@ Open [index.html](index.html) in a browser with JavaScript enabled. The site use
 - [portfolio.js](portfolio.js) renders the gallery and supplies the original custom cards. Test [the scanner](scripts/projects.py) with `python scripts/projects.py`.
 - [Daily coding stats](https://github.com/Prajwal020/PortFolio/actions/workflows/stats.yml) runs at 06:17 IST (00:47 UTC) and supports **Run workflow**. The [updater](scripts/update-stats.mjs) reads public GitHub and LeetCode data and publishes [daily.json](https://github.com/Prajwal020/PortFolio/blob/stats-data/daily.json) on the separate `stats-data` branch. No personal access tokens are required.
 - Each card shows its last successful update. A failed source retains its previous data and triggers a workflow warning. Visitors see a cached or bundled snapshot if the data feed is unavailable. To test locally, run `node scripts/update-stats.mjs daily.json` with Node 22 or later.
-- Update the script and stylesheet version strings in the HTML when those files change. Check both themes and phone layouts before publishing.
+- Run `python scripts/version.py` after changing front-end files to update the asset URLs and offline cache version. Check both themes and phone layouts before publishing.
 - [404.html](404.html) and the social preview use the GitHub Pages project path. Update these paths and the canonical URL if the site moves.
 
 Skill and LinkedIn icons come from [Devicon](https://github.com/devicons/devicon) under its [MIT license](assets/icons/LICENSE.txt). Project previews come from my live apps and the Flowers repository.

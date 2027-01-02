@@ -17,7 +17,11 @@
 <meta property="og:image:alt" content="Prajwal Padmanabha Pujari developer portfolio hero preview with a pixel computer">
 <meta name="twitter:card" content="summary_large_image">
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'light'}catch{}</script>
-<link rel="stylesheet" href="style.css?v=6d9443fadd">
+<link rel="stylesheet" href="style.css?v=f9d8be1da4">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#242229">
+<link rel="apple-touch-icon" href="assets/pixel/icon-192.png">
+<link rel="stylesheet" href="retro.css?v=250e2fd01d">
 </head>
 <body id="home">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
@@ -27,13 +31,14 @@
 <a class="skip" href="#main">Skip to content</a><div id="progress"></div><header><div class="wrap bar">
 <a class="brand" href="#home"><svg viewBox="0 0 32 28" aria-hidden="true"><path fill="#ff642f" d="M5 0h3v4H5zm19 0h3v4h-3zM8 4h3v3h10V4h3v3h3v4h3v4h2v9h-4v-6h-2v6h-4v-3H10v3H6v-6H4v6H0v-9h2v-4h3V7h3zm1 20h5v3H9zm9 0h5v3h-5z"/><path d="M8 12h4v5H8zm12 0h4v5h-4z"/></svg>Prajwal</a>
 <nav><a href="#home">Home</a><a href="#about">About</a><a href="#projects">Projects</a><a href="#stats">Stats</a><a href="#experience">Journey</a><a href="#contact">Contact</a></nav>
-<div class="tools"><button id="theme" aria-label="Toggle dark mode">☾</button>
+<div class="tools"><button id="search" title="Quick commands (Ctrl + K)" aria-label="Quick commands" aria-keyshortcuts="Control+k Meta+k">Ctrl K</button><button id="theme" aria-label="Toggle dark mode">☾</button>
 <a class="button dark" id="resume" href="https://drive.google.com/file/d/1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp/view?usp=sharing">Résumé <svg><use href="#arrow"/></svg></a>
 </div></div></header>
 <main class="wrap" id="main">
 <section class="hero">
 <div>
 <div class="label"><span>&gt;_</span> <b id="role">SOFTWARE DEVELOPER</b></div>
+<div class="print-head">Prajwal Padmanabha Pujari · Software Developer<br><small>pujaripadmanabha64@gmail.com · github.com/Prajwal020 · prajwal020.github.io/PortFolio</small></div>
 <h1>Hi, I’m Prajwal<span>.</span></h1>
 <p>I build full-stack apps and interactive art. My favorite projects turn a few words into something you can grow, draw or share.</p>
 <a href="#contact" class="available">Open to collaboration</a><div class="actions">
@@ -42,17 +47,17 @@
 <a class="social" id="leetcode" href="https://leetcode.com/u/PujariPajju/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M16 2 5 13q-2 2 0 4l4 4q3 3 8-2M11 7q3-3 7 1" /><path stroke="#ed941a" d="M11 14h10"/></svg>LeetCode</a>
 </div>
 </div>
-<button class="computer" aria-label="Say hello to the computer"><img src="desktop.png" width="1140" height="816" alt="Pixel art of a smiling retro computer with a plant and a steaming mug"><i class="eyes"></i><i class="grin"></i><i class="steam">〰</i><i class="heart">♥</i></button>
+<button class="computer" aria-label="Open Prajwal’s desktop" aria-haspopup="dialog"><img src="desktop.png" width="1140" height="816" alt="Pixel art of a smiling retro computer with a plant and a steaming mug"><i class="night-sky"></i><i class="pupils"></i><i class="eyes"></i><i class="grin"></i><i class="steam">〰</i><i class="heart">♥</i><span class="pc-hint">Open desktop ↗</span></button>
 <span id="pet-status" class="sr-only" aria-live="polite"></span>
 </section>
 <section id="about">
 <h2><span>#</span> About me</h2>
 <p>I’m a computer science and engineering student at Mangalore Institute of Technology &amp; Engineering. During my data analytics internship, I worked on predicting delivery routes. These days I also experiment with typography, geometry and WebGL.</p>
-<a class="download" href="https://drive.google.com/uc?export=download&amp;id=1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp">↓ Download résumé (PDF)</a>
+<a class="download" href="https://drive.google.com/uc?export=download&amp;id=1o6sGWzmlqezuuSheb9cfJ6WhpS5IXndp">↓ Download résumé (PDF)</a> <button class="print" type="button">Print résumé</button>
 </section>
 <section id="terminal"><h2><span>#</span> Terminal</h2>
-<div class="console"><div class="titlebar">● ● ● &nbsp; prajwal@portfolio</div>
-<div id="log" role="log">Jump to a section below, or type help.</div>
+<div class="console"><div class="titlebar"><span>● ● ● &nbsp; prajwal@portfolio</span><button id="sound" aria-pressed="false">Sound off</button></div>
+<div id="log" role="log">Type help or choose a command. Use Tab to complete and ↑ ↓ for history.</div>
 <form id="shell"><label for="cmd">guest:~$</label><input id="cmd" aria-label="Portfolio command" autocomplete="off" maxlength="80" spellcheck="false"><button>Run ↵</button></form>
 <div id="shortcuts"></div></div></section>
 <section id="skills">
@@ -61,6 +66,7 @@
 </section>
 <section id="projects">
 <div class="heading"><h2><span>#</span> Live projects</h2><a href="https://github.com/Prajwal020?tab=repositories">All repositories <svg><use href="#arrow"/></svg></a></div>
+<div id="filters" role="group" aria-label="Filter by technology"></div>
 <div class="grid"></div>
 </section>
 <section id="stats">
@@ -68,17 +74,28 @@
 <div class="stats">
 <article><h3><a href="https://github.com/Prajwal020">GitHub ↗</a></h3>
 <small id="gh-date"></small><p id="gh-count"></p>
-<div id="map" role="img" aria-label="GitHub contributions over the last year"></div>
-<small id="days"></small></article>
+<div id="map" role="group" aria-label="Daily contributions. Use the arrow keys to explore."></div>
+<output id="day-tip"></output><small id="days"></small></article>
 <article><h3><a href="https://leetcode.com/u/PujariPajju/">LeetCode ↗</a></h3>
 <small id="lc-date"></small><p id="lc-count"></p>
-<div class="meter" aria-hidden="true"><i></i><i></i><i></i></div>
+<div id="donut" aria-hidden="true"></div><div class="meter" aria-hidden="true"><i></i><i></i><i></i></div>
 <div class="totals"></div></article>
+<article id="months"><h3>Monthly contributions</h3><div class="bars"></div></article>
+<article id="languages"><h3>Top languages</h3><p>Primary language by public repository</p><div></div></article>
 </div></section>
+<section id="achievements">
+<h2><span>#</span> Achievement badges</h2>
+<ul class="badges"><li><img src="assets/pixel/medal.png" width="52" height="52" alt=""><div><b>GATE 2026</b><small>Qualified</small></div></li>
+<li><img src="assets/pixel/code.png" width="52" height="52" alt=""><div><b>200+ problems</b><small>Solved on LeetCode</small></div></li>
+<li><img src="assets/pixel/brain.png" width="52" height="52" alt=""><div><b>Google AI</b><small>4 credentials</small></div></li>
+<li><img src="assets/pixel/trophy.png" width="52" height="52" alt=""><div><b>Hack & Seek 2.0</b><small>Lead organizer</small></div></li>
+<li><img src="assets/pixel/chart.png" width="52" height="52" alt=""><div><b>Data analytics</b><small>Aishwi internship</small></div></li>
+<li><img src="assets/pixel/cap.png" width="52" height="52" alt=""><div><b>9.25 CGPA</b><small>Computer science</small></div></li>
+</ul></section>
 <section id="experience">
 <h2><span>#</span> My journey</h2>
 <div class="journey"><div class="timeline">
-<h3>Experience &amp; education</h3>
+<h3 id="education">Experience &amp; education</h3>
 <div><small>May 2026 · Hack &amp; Seek 2.0</small><h4>Lead organizer</h4><p>I design puzzles and shape the spy story that connects each round of this hackathon.</p></div>
 <div><small>Aug – Oct 2025 · Aishwi Technology</small><h4>Data analyst intern</h4><p>I cleaned logistics data, trained Python models to predict routes and transport modes, and built Power BI dashboards.</p></div>
 <div><small>2023 – Present · CGPA 9.25</small><h4>BE in Computer Science &amp; Engineering</h4><p>Mangalore Institute of Technology &amp; Engineering</p></div>
@@ -99,7 +116,7 @@
 <a class="button orange" href="mailto:pujaripadmanabha64@gmail.com">Email me <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 <a class="social" href="https://www.linkedin.com/in/prajwal-pujari-3b6a782a6/"><img src="assets/icons/linkedin.svg" width="20" height="20" alt="">LinkedIn <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 <a href="https://github.com/Prajwal020"><svg><use href="#git"/></svg>GitHub</a>
-</div><div class="email"><span class="address">pujaripadmanabha64@gmail.com</span><button id="copy" aria-live="polite">Copy email</button>
+</div><a class="vcard" href="prajwal.vcf" download>↓ Save contact (.vcf)</a><div class="email"><span class="address">pujaripadmanabha64@gmail.com</span><button id="copy" aria-live="polite">Copy email</button>
 </div>
 </div>
 <svg class="mail-art" viewBox="0 0 108 76" aria-hidden="true" shape-rendering="crispEdges">
@@ -126,7 +143,21 @@
 <p id="notice" role="status" aria-live="polite">Send directly via Web3Forms, or review a draft in Gmail or your mail app.</p>
 </form></section>
 </main><dialog id="detail" aria-labelledby="project-name"><form method="dialog"><button aria-label="Close details">×</button></form><div id="case"></div></dialog>
-<footer class="wrap"><strong>Prajwal Padmanabha Pujari</strong><a href="#home">Back to top ↑</a></footer>
-<script src="portfolio.js?v=a24b3ca981"></script>
+<dialog id="desk" class="window" aria-labelledby="desk-title">
+<div class="winbar"><strong id="desk-title">Prajwal OS</strong><button data-close aria-label="Close desktop">×</button></div>
+<div id="icons"></div><div id="workspace"></div>
+<div class="taskbar"><button id="desk-home">⌂ Desktop</button><button id="crt" aria-pressed="false">CRT off</button><button id="desk-theme">Switch theme</button></div>
+</dialog>
+<dialog id="palette" class="window" aria-label="Quick commands">
+<div class="winbar"><strong>Quick commands</strong><button data-close aria-label="Close commands">×</button></div>
+<input id="query" type="search" aria-label="Find a command" placeholder="Find a section or action…" autocomplete="off">
+<div id="choices"></div></dialog>
+<dialog id="screen" class="window" aria-label="Full screen viewer"><button data-close aria-label="Close viewer">×</button><div id="stage"></div></dialog>
+<a href="#home" id="up" aria-label="Back to top" hidden>↑</a>
+<footer class="wrap"><strong>Prajwal Padmanabha Pujari</strong><button id="install" hidden>Install app</button><button id="settings">Commands &amp; settings</button><a href="#home">Back to top ↑</a></footer>
+<script src="gallery.js?v=fe340cc7d0"></script>
+<script src="charts.js?v=87e90d5a88"></script>
+<script src="portfolio.js?v=6d75720ac8"></script>
+<script src="retro.js?v=a80e2f4944"></script>
 </body></html>
 
